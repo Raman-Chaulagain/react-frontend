@@ -1,0 +1,4399 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nibbo! — Protein Snap Shop</title>
+  <meta name="description" content="Nibbo! protein bar shop: build a 6, 12 or 18-bar box across five crunchy flavours with delivery options and a folding gift note." />
+  <meta property="og:title" content="Nibbo! — Protein Snap Shop" />
+  <meta property="og:description" content="Nibbo! protein bar shop: build a 6, 12 or 18-bar box across five crunchy flavours with delivery options and a folding gift note." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#f7bdcb" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cpolygon fill='%23d55575' points='70,2 81.9,15.3 97.6,7.8 104.2,24.4 121.6,23.2 122.1,40.9 138.3,45.9 132.5,62.8 145,70 132.5,77.2 138.3,94.1 122.1,99.1 121.6,116.8 104.2,115.6 97.6,132.2 81.9,124.7 70,138 58.1,124.7 42.4,132.2 35.8,115.6 18.4,116.8 17.9,99.1 1.7,94.1 7.5,77.2 -5,70 7.5,62.8 1.7,45.9 17.9,40.9 18.4,23.2 35.8,24.4 42.4,7.8 58.1,15.3'/%3E%3Ctext x='70' y='66' text-anchor='middle' font-family='Impact,sans-serif' font-size='31' fill='%233a1e1e'%3EBEST%3C/text%3E%3Ctext x='70' y='96' text-anchor='middle' font-family='Impact,sans-serif' font-size='31' fill='%233a1e1e'%3ESELLER%3C/text%3E%3Cpath d='M44 106q26-8 52 0' fill='none' stroke='%233a1e1e' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@500&family=Titan+One&display=block" />
+  <style>
+    :root {
+      --bg: #f7bdcb;
+      --ink: #3a1e1e;
+      --ink-soft: rgba(58, 30, 30, 0.72);
+      --ink-line: rgba(58, 30, 30, 0.18);
+      --cream: #fff8f3;
+      --pink: #d55575;
+      --carton-pink: #f4b6c2;
+      --carton-deep: #eb9db0;
+      --ease: cubic-bezier(.19, .75, .22, 1);
+      --ease-spring: cubic-bezier(.2, .86, .31, 1.09);
+      --ease-drawer: cubic-bezier(.2, .75, .24, 1);
+      --u: min(calc(100vw / 1440), calc(100svh / 900));
+      --centre: 753;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      min-height: 100svh;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 45%, rgba(58, 30, 30, 0.035) 100%),
+        radial-gradient(circle at 52% 47%, #ffffff1f 0%, transparent 58%);
+      transition: background-color .48s var(--ease);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    body[data-flavour="0"] { --centre: 753; }
+    body[data-flavour="1"] { --centre: 769; }
+    body[data-flavour="2"] { --centre: 741; }
+    body[data-flavour="3"] { --centre: 769; }
+    body[data-flavour="4"] { --centre: 761; }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 2.5px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: .045;
+      mix-blend-mode: multiply;
+    }
+
+    .icon {
+      display: block;
+      width: 1em;
+      height: 1em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .foil {
+      display: block;
+      aspect-ratio: 720 / 1790;
+      background-image: url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261213_152100_5e900094-34c0-4c7e-9c0e-f1f97da7fdde.png&w=1600&q=85");
+      background-repeat: no-repeat;
+      background-size: 533.33% auto;
+      background-position-y: 50.27%;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(58, 22, 26, 0.22));
+    }
+    .f0 { background-position-x: 2.388%; }
+    .f1 { background-position-x: 26.346%; }
+    .f2 { background-position-x: 50.112%; }
+    .f3 { background-position-x: 73.814%; }
+    .f4 { background-position-x: 97.708%; }
+
+    .wordmark {
+      font-family: "Titan One", cursive;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      display: inline-block;
+      transform: rotate(-8deg) skewX(-10deg);
+      transform-origin: center;
+      white-space: nowrap;
+    }
+
+    /* Frame */
+    .stage {
+      position: relative;
+      width: calc(1440 * var(--u));
+      height: calc(900 * var(--u));
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .hdr {
+      position: relative;
+      z-index: 10;
+      height: calc(106 * var(--u));
+      padding: 0 calc(112 * var(--u));
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+
+    .logo-btn {
+      justify-self: start;
+      padding: 4px 6px;
+      transition: transform .24s var(--ease-spring);
+    }
+    .logo-btn .wordmark {
+      font-size: clamp(40px, calc(62 * var(--u)), 70px);
+      transition: transform .24s var(--ease-spring);
+    }
+    .logo-btn:hover .wordmark {
+      transform: rotate(-12deg) skewX(-10deg) scale(1.04);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: calc(50 * var(--u));
+      font-size: clamp(14px, calc(17.5 * var(--u)), 19px);
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      position: relative;
+      padding: 6px 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-btn .nav-wave {
+      position: absolute;
+      left: 50%;
+      bottom: -5px;
+      width: 72px;
+      max-width: 110%;
+      height: 9px;
+      transform: translateX(-50%);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+    }
+    .nav-btn:not(.is-active)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 2px;
+      background: currentColor;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .22s var(--ease);
+    }
+    .nav-btn:not(.is-active):hover::after,
+    .nav-btn:not(.is-active):focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .hdr-right {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .box-pill {
+      height: calc(57 * var(--u));
+      padding: 0 calc(20 * var(--u)) 0 calc(22 * var(--u));
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--cream);
+      display: inline-flex;
+      align-items: center;
+      gap: calc(11 * var(--u));
+      font-size: clamp(14px, calc(17 * var(--u)), 18px);
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform .16s var(--ease);
+    }
+    .box-pill .icon {
+      font-size: 1.15em;
+    }
+    .box-bubble {
+      min-width: calc(30 * var(--u));
+      height: calc(30 * var(--u));
+      padding: 0 7px;
+      border-radius: 999px;
+      background-color: var(--bg);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .88em;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: background-color .48s var(--ease);
+    }
+
+    .menu-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: transform .16s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+    }
+    .menu-btn:hover {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .pressable:active {
+      transform: scale(.956);
+    }
+
+    /* Eyebrow */
+    .eyebrow {
+      position: absolute;
+      top: calc(114 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 1.05em;
+      font-size: calc(13.5 * var(--u));
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .eyebrow-burst {
+      width: 1.25em;
+      height: 1.25em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: rotate .56s var(--ease-spring);
+    }
+    .eyebrow-burst .icon {
+      width: 100%;
+      height: 100%;
+      stroke-width: 4;
+    }
+    .eyebrow-rule {
+      width: 2.86em;
+      height: 2px;
+      background: currentColor;
+      opacity: .75;
+    }
+    .eyebrow-idx {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Giant two-line flavour name */
+    .name-holder {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .flavour-name {
+      margin: 0;
+      font-family: "Anton", Impact, sans-serif;
+      font-weight: 400;
+      font-size: calc(200 * var(--u));
+      line-height: 1;
+      letter-spacing: -0.022em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .flavour-name .line1 {
+      position: absolute;
+      left: calc(102 * var(--u));
+      top: calc(231 * var(--u));
+      white-space: nowrap;
+    }
+    .flavour-name .line2 {
+      position: absolute;
+      right: calc(122 * var(--u));
+      top: calc(420 * var(--u));
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Best seller seal */
+    .seal {
+      position: absolute;
+      left: calc((1204 - var(--centre) + 286) * var(--u));
+      top: calc((138 - 404 + 286) * var(--u));
+      width: calc(130 * var(--u));
+      aspect-ratio: 1 / 1;
+      transform: rotate(9deg);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .28s var(--ease), visibility 0s linear .28s;
+    }
+    body[data-flavour="0"] .seal {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .28s var(--ease), visibility 0s;
+    }
+    .seal svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 16px rgba(154, 42, 74, 0.2));
+    }
+
+    /* Burst stage */
+    .burst-stage {
+      position: absolute;
+      top: calc(404 * var(--u));
+      left: calc(var(--centre) * var(--u));
+      width: calc(572 * var(--u));
+      height: calc(572 * var(--u));
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      transition: left .54s var(--ease-drawer);
+      touch-action: pan-y;
+    }
+
+    .burst-shadow {
+      position: absolute;
+      bottom: -11%;
+      left: 15%;
+      width: 70%;
+      height: 16%;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgba(168, 54, 86, 0.34), rgba(168, 54, 86, 0.12) 55%, transparent);
+      mix-blend-mode: multiply;
+      pointer-events: none;
+    }
+
+    .burst-item {
+      position: absolute;
+      inset: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .burst-item.is-active {
+      visibility: visible;
+    }
+    .burst-item img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .burst-item.is-split img {
+      opacity: 0;
+    }
+    .burst-pieces {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .burst-piece {
+      position: absolute;
+      display: block;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    .burst-bar {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Buy block */
+    .buy-block {
+      position: absolute;
+      left: calc(117 * var(--u));
+      top: calc(614 * var(--u));
+      width: calc(420 * var(--u));
+      z-index: 5;
+    }
+
+    .buy-desc {
+      margin: 0;
+      font-size: calc(16.5 * var(--u));
+      font-weight: 450;
+      line-height: 1.5;
+      max-width: calc(385 * var(--u));
+    }
+
+    .ing-link {
+      margin-top: calc(12 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: calc(15 * var(--u));
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+    .ing-link .icon {
+      font-size: .95em;
+      transition: transform .24s var(--ease-spring);
+    }
+    .ing-link:hover .icon {
+      transform: rotate(90deg);
+    }
+
+    .order-tools {
+      margin-top: calc(30 * var(--u));
+      height: calc(56 * var(--u));
+      width: calc(420 * var(--u));
+      display: flex;
+      align-items: stretch;
+      gap: calc(18 * var(--u));
+      font-size: calc(19 * var(--u));
+    }
+
+    .stepper {
+      width: 33%;
+      flex-shrink: 0;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 6px;
+    }
+    .step-btn {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .85em;
+    }
+    .step-btn .icon {
+      transition: transform .2s var(--ease-spring);
+    }
+    .step-btn:not(:disabled):hover .icon {
+      transform: scale(1.27);
+    }
+    .step-btn:disabled {
+      opacity: .32;
+      cursor: default;
+    }
+    .step-val {
+      min-width: 1.4em;
+      text-align: center;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cta-pill {
+      flex: 1;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 0 calc(22 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform .16s var(--ease), opacity .16s var(--ease);
+    }
+    .cta-pill:hover {
+      opacity: .94;
+    }
+    .cta-div {
+      width: 1.5px;
+      height: 1.05em;
+      background: rgba(255, 248, 243, 0.34);
+      flex-shrink: 0;
+    }
+    .cta-price {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sold-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      font-size: .88em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .sold-badge .icon {
+      font-size: .95em;
+      stroke-width: 4;
+    }
+
+    .grow-note {
+      margin: calc(10 * var(--u)) 0 0;
+      font-size: calc(13.5 * var(--u));
+      font-weight: 600;
+      opacity: .78;
+    }
+
+    /* Pack lineup */
+    .lineup {
+      position: absolute;
+      right: calc(86 * var(--u));
+      top: calc(630 * var(--u));
+      --packet: calc(150 * var(--u));
+      height: calc(225 * var(--u));
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: calc(.12 * var(--packet));
+    }
+
+    .round-btn {
+      width: 3.03em;
+      height: 3.03em;
+      font-size: clamp(14px, calc(16 * var(--u)), 18px);
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color .22s var(--ease), color .22s var(--ease), transform .16s var(--ease);
+    }
+    .round-btn:hover {
+      background: var(--ink);
+      color: var(--cream);
+    }
+    .round-btn.is-prev .icon {
+      transform: rotate(180deg);
+    }
+
+    .picks {
+      display: flex;
+      align-items: flex-end;
+      gap: calc(.12 * var(--packet));
+      height: calc(1.25 * var(--packet));
+      padding-bottom: calc(.15 * var(--packet));
+    }
+
+    .pick {
+      position: relative;
+      width: calc(.6 * var(--packet));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+      --lean: 0deg;
+    }
+    .pick[data-idx="0"] { --lean: -11deg; }
+    .pick[data-idx="1"] { --lean: -6deg; }
+    .pick[data-idx="2"] { --lean: 3deg; }
+    .pick[data-idx="3"] { --lean: 7deg; }
+    .pick[data-idx="4"] { --lean: 12deg; }
+
+    .pick .foil {
+      height: calc(.9 * var(--packet));
+      width: auto;
+      transform: rotate(var(--lean));
+      transform-origin: center 75%;
+      transition: transform .34s var(--ease-spring);
+    }
+    .pick[aria-pressed="true"] .foil {
+      transform: rotate(0deg) translateY(-9.5%) scale(1.2);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .pick:hover .foil {
+        transform: rotate(0deg) translateY(-12%) scale(1.15);
+      }
+      .pick[aria-pressed="true"]:hover .foil {
+        transform: rotate(0deg) translateY(-12%) scale(1.22);
+      }
+    }
+
+    .pick-curve {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      width: 53%;
+      height: 11px;
+      border-top: 3px solid var(--ink);
+      border-radius: 50%;
+      transform: translateX(-50%) rotate(-4deg);
+      opacity: 0;
+      transition: opacity .24s var(--ease);
+      pointer-events: none;
+    }
+    .pick[aria-pressed="true"] .pick-curve {
+      opacity: 1;
+    }
+
+    .pick-count {
+      position: absolute;
+      top: 0;
+      right: -2px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--cream);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(58, 30, 30, 0.25);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .pick-tip {
+      position: absolute;
+      bottom: calc(100% + 13px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: var(--ink);
+      color: var(--cream);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .18s var(--ease), transform .18s var(--ease);
+      transition-delay: 0s;
+      z-index: 20;
+    }
+    .pick[data-idx="0"] .pick-tip { left: 70%; }
+    .pick[data-idx="4"] .pick-tip { left: 20%; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .pick:hover .pick-tip,
+      .pick:focus-visible .pick-tip {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+        transition-delay: .18s;
+      }
+    }
+
+    /* Flying pack */
+    .fly-pack {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 36px;
+      z-index: 500;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 18px rgba(58, 22, 26, 0.28));
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: clamp(78px, 11.5svh, 112px);
+      right: 5%;
+      z-index: 400;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 20px;
+      padding: 12px 14px 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 18px 40px rgba(58, 18, 28, 0.2);
+      border: 1px solid rgba(58, 30, 30, 0.08);
+      max-width: min(90vw, 440px);
+    }
+    .toast[hidden] {
+      display: none;
+    }
+    .toast .foil {
+      height: 52px;
+      width: auto;
+      flex-shrink: 0;
+    }
+    .toast-copy {
+      min-width: 0;
+      flex: 1;
+    }
+    .toast-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .toast-sub {
+      font-size: 13px;
+      opacity: .72;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .toast-undo {
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 6px 4px;
+    }
+    .toast-view {
+      background: var(--ink);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Drawer dialog */
+    dialog.drawer {
+      margin: 0 0 0 auto;
+      padding: 0;
+      border: 0;
+      width: clamp(478px, 42vw, 566px);
+      max-width: 100vw;
+      height: 100svh;
+      max-height: 100svh;
+      background: var(--cream);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -18px 0 48px rgba(58, 18, 28, 0.18);
+      overflow: hidden;
+    }
+    dialog.drawer:not([open]) {
+      display: none;
+    }
+    dialog.drawer::backdrop {
+      background: rgba(58, 18, 28, 0.36);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    @keyframes drawer-in {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    @keyframes backdrop-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes drawer-up {
+      from { transform: translateY(30px); opacity: .4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    dialog.drawer[open] {
+      animation: drawer-in .34s var(--ease-drawer) both;
+    }
+    dialog.drawer[open]::backdrop {
+      animation: backdrop-in .25s var(--ease) both;
+    }
+
+    .d-hdr {
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(58, 30, 30, 0.1);
+      flex-shrink: 0;
+    }
+    .d-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 17px;
+      transition: background-color .18s var(--ease), color .18s var(--ease), transform .16s var(--ease);
+    }
+    .d-circle:hover {
+      background: var(--ink);
+      color: var(--cream);
+    }
+    .d-circle.is-back .icon {
+      transform: rotate(180deg);
+    }
+    .d-title {
+      margin: 0;
+      font-family: "Anton", Impact, sans-serif;
+      font-weight: 400;
+      font-size: clamp(35px, 3vw, 45px);
+      line-height: .96;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      flex: 1;
+      min-width: 0;
+    }
+    .d-step {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      font-variant-numeric: tabular-nums;
+      opacity: .7;
+      white-space: nowrap;
+    }
+
+    .d-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 28px;
+      overscroll-behavior: contain;
+    }
+
+    .d-ftr {
+      padding: 16px 24px 18px;
+      border-top: 1px solid rgba(58, 30, 30, 0.1);
+      background: var(--cream);
+      flex-shrink: 0;
+    }
+    .d-ftr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .d-sub {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .d-sub-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: .68;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .d-sub-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .d-cta {
+      flex: 1;
+      min-height: 50px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .d-cta-sec {
+      min-height: 50px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      padding: 12px 20px;
+      font-size: 15.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .d-preview-note {
+      margin: 10px 0 0;
+      text-align: center;
+      font-size: 12px;
+      opacity: .6;
+      font-weight: 500;
+    }
+
+    /* Drawer shared UI */
+    .d-lead {
+      margin: 0 0 18px;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+    .d-note {
+      margin: 14px 0 0;
+      font-size: 13.5px;
+      opacity: .72;
+      line-height: 1.45;
+    }
+
+    .d-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .d-menu-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 2px solid rgba(58, 30, 30, 0.14);
+      font-family: "Anton", Impact, sans-serif;
+      font-size: 30px;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      text-align: left;
+      transition: background-color .18s var(--ease), border-color .18s var(--ease);
+    }
+    .d-menu-row:hover {
+      background: rgba(58, 30, 30, 0.05);
+      border-color: var(--ink);
+    }
+    .d-menu-meta {
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      opacity: .72;
+    }
+
+    .flav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .flav-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(58, 30, 30, 0.14);
+      text-align: left;
+      transition: border-color .18s var(--ease), background-color .18s var(--ease);
+    }
+    .flav-row:hover {
+      border-color: var(--ink);
+      background: rgba(58, 30, 30, 0.035);
+    }
+    .flav-row[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: rgba(58, 30, 30, 0.06);
+    }
+    .flav-row .foil {
+      height: 60px;
+      flex-shrink: 0;
+    }
+    .flav-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .flav-name {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flav-coat {
+      font-size: 13.5px;
+      opacity: .72;
+      margin-top: 2px;
+    }
+    .flav-price {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Story card */
+    .story-card {
+      position: relative;
+      border-radius: 24px;
+      background-color: var(--pink);
+      background-image: repeating-conic-gradient(
+        from -8deg at 50% 62%,
+        rgba(255, 255, 255, 0.12) 0deg 12deg,
+        transparent 12deg 24deg
+      );
+      padding: 28px 20px 0;
+      overflow: hidden;
+      text-align: center;
+      margin-bottom: 22px;
+      color: var(--cream);
+    }
+    .story-card .wordmark {
+      font-size: 48px;
+      color: var(--cream);
+      margin-bottom: 10px;
+    }
+    .story-fan {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      height: 152px;
+      padding-top: 12px;
+    }
+    .story-fan .foil {
+      height: 146px;
+      transform-origin: bottom center;
+    }
+    .story-fan .foil:nth-child(1) { transform: rotate(-14deg) translateY(14px); }
+    .story-fan .foil:nth-child(2) { transform: rotate(-1deg) translateY(4px); z-index: 2; }
+    .story-fan .foil:nth-child(3) { transform: rotate(13deg) translateY(14px); }
+
+    .story-h {
+      margin: 0 0 12px;
+      font-family: "Anton", Impact, sans-serif;
+      font-size: 28px;
+      font-weight: 400;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+    .story-p {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      opacity: .9;
+    }
+    .story-sig {
+      margin: 16px 0 0;
+      font-family: "Caveat", cursive;
+      font-size: 34px;
+      font-weight: 500;
+    }
+
+    /* Ingredients */
+    .ing-head {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(58, 30, 30, 0.12);
+      margin-bottom: 18px;
+    }
+    .ing-head .foil {
+      height: 76px;
+    }
+    .ing-h {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .ing-meta {
+      margin: 4px 0 0;
+      font-size: 14px;
+      opacity: .74;
+    }
+    .ing-sec {
+      margin-bottom: 16px;
+    }
+    .ing-sec h4 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      opacity: .68;
+    }
+    .ing-sec p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .alt-card {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(213, 85, 117, 0.12);
+      border: 1.5px solid rgba(213, 85, 117, 0.32);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .alt-card .foil {
+      height: 62px;
+      flex-shrink: 0;
+    }
+    .alt-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .alt-card-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .alt-card-sub {
+      font-size: 13.5px;
+      opacity: .76;
+      margin-top: 2px;
+    }
+
+    /* Box builder & Carton */
+    .box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .box-top-h {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .undo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .undo-link:disabled {
+      opacity: .35;
+      text-decoration: none;
+      cursor: default;
+    }
+
+    .size-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .size-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2px solid rgba(58, 30, 30, 0.16);
+      text-align: center;
+      transition: border-color .18s var(--ease), background-color .18s var(--ease);
+    }
+    .size-btn:hover {
+      border-color: var(--ink);
+    }
+    .size-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+    }
+    .size-n {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .size-sub {
+      display: block;
+      font-size: 12px;
+      opacity: .75;
+      margin-top: 2px;
+    }
+
+    .carton {
+      border-radius: 22px;
+      background: var(--carton-pink);
+      padding: 16px 14px 0;
+      border: 2px solid rgba(58, 30, 30, 0.12);
+      overflow: hidden;
+      box-shadow: inset 0 6px 14px rgba(176, 62, 92, 0.14);
+    }
+    .carton-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px 6px;
+      padding: 4px 2px 14px;
+    }
+    .carton-grid.has-multi .slot-row-upper {
+      margin-bottom: -14px;
+    }
+    .slot-btn {
+      position: relative;
+      aspect-ratio: 720 / 1600;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform .18s var(--ease);
+    }
+    .slot-btn.is-empty {
+      border: 2px dashed rgba(58, 30, 30, 0.34);
+      background: rgba(255, 248, 243, 0.42);
+      color: var(--ink);
+      font-size: 18px;
+    }
+    .slot-btn.is-empty:hover {
+      border-color: var(--ink);
+      background: rgba(255, 248, 243, 0.75);
+    }
+    .slot-btn.is-filled:hover {
+      transform: translateY(-4px) scale(1.04);
+      z-index: 10;
+    }
+    .slot-btn .foil {
+      width: 92%;
+      height: auto;
+      transform: rotate(var(--tip, 0deg));
+    }
+    .carton-lip {
+      margin: 0 -14px;
+      padding: 8px 12px;
+      background: var(--ink);
+      color: var(--cream);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    @keyframes pack-in {
+      0% { opacity: 0; transform: translateY(-25%) rotate(-8deg) scale(1.16); }
+      86% { opacity: 1; transform: translateY(1%) rotate(.5deg) scale(.99); }
+      100% { opacity: 1; transform: none; }
+    }
+    .slot-btn.is-new .foil {
+      animation: pack-in .45s var(--ease-spring) backwards;
+      animation-delay: var(--stagger, 0ms);
+    }
+
+    .carton-meta {
+      margin: 14px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .text-link {
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .d-row-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(58, 30, 30, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      margin-bottom: 12px;
+      transition: border-color .18s var(--ease), background-color .18s var(--ease);
+    }
+    .d-row-btn:hover {
+      border-color: var(--ink);
+      background: rgba(58, 30, 30, 0.03);
+    }
+    .d-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      min-width: 0;
+    }
+    .d-row-sub {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: .7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .box-steppers {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0 16px;
+    }
+    .box-f-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(58, 30, 30, 0.04);
+    }
+    .box-f-row .foil {
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .box-f-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .box-f-name {
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+    .box-f-price {
+      font-size: 13px;
+      opacity: .72;
+      font-variant-numeric: tabular-nums;
+    }
+    .mini-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 6px;
+    }
+    .mini-step button {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .mini-step button:disabled {
+      opacity: .3;
+      cursor: default;
+    }
+    .mini-step span {
+      min-width: 18px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .box-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 10px;
+    }
+
+    /* Delivery */
+    .day-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .day-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2px solid rgba(58, 30, 30, 0.16);
+      text-align: center;
+    }
+    .day-btn[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+    }
+    .day-top {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: .75;
+    }
+    .day-main {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .cutoff-alert {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(213, 85, 117, 0.15);
+      border: 1.5px solid rgba(213, 85, 117, 0.42);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .radio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .radio-row {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid rgba(58, 30, 30, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+    }
+    .radio-row[aria-pressed="true"] {
+      border-color: var(--ink);
+      background: rgba(58, 30, 30, 0.05);
+    }
+    .radio-row:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    .radio-row.is-closed .radio-title {
+      text-decoration: line-through;
+    }
+    .radio-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .radio-sub {
+      font-size: 13px;
+      opacity: .74;
+      margin-top: 2px;
+    }
+    .radio-right {
+      font-size: 14.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sec-label {
+      margin: 16px 0 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      opacity: .68;
+    }
+
+    /* 3D Gift Note */
+    .cover-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .cover-pill {
+      padding: 9px 8px;
+      border-radius: 999px;
+      border: 2px solid rgba(58, 30, 30, 0.18);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .cover-pill[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--cream);
+      border-color: var(--ink);
+    }
+
+    .note-stage {
+      perspective: 1200px;
+      padding: 12px 0 18px;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .note-book {
+      position: relative;
+      width: 88%;
+      aspect-ratio: 720 / 462;
+      transform-style: preserve-3d;
+      transform: translateX(-25%) rotate(5deg);
+      transition: transform .62s var(--ease-drawer);
+      cursor: pointer;
+    }
+    .note-book.is-open {
+      transform: translateX(0%) rotate(-2deg);
+    }
+
+    .note-left,
+    .note-right {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      border-radius: 10px;
+      background: #fffdf9;
+      border: 1px solid rgba(58, 30, 30, 0.14);
+      box-shadow: 0 10px 26px rgba(58, 18, 28, 0.14);
+      overflow: hidden;
+    }
+    .note-left {
+      left: 0;
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .28s var(--ease);
+    }
+    .note-book.is-open .note-left {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .note-right {
+      left: 50%;
+      border-top-left-radius: 2px;
+      border-bottom-left-radius: 2px;
+      padding: 14px 12px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    .note-left-inner {
+      width: 100%;
+      height: 100%;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(90deg, #fffdf9 88%, rgba(58, 30, 30, 0.05));
+    }
+    .note-taped {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+    }
+    .note-tape-wrap {
+      position: relative;
+      padding-top: 6px;
+    }
+    .note-tape-wrap::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 24px;
+      height: 8px;
+      background: rgba(246, 211, 138, 0.75);
+      transform: translateX(-50%) rotate(-5deg);
+    }
+    .note-taped .foil {
+      height: 70px;
+    }
+    .note-taped .note-tape-wrap:first-child .foil { transform: rotate(-6deg); }
+    .note-taped .note-tape-wrap:last-child .foil { transform: rotate(7deg); }
+    .note-left-inner .wordmark {
+      font-size: 26px;
+      color: var(--ink);
+    }
+
+    .note-msg-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+    .note-msg {
+      margin: 0;
+      font-family: "Caveat", cursive;
+      font-weight: 500;
+      line-height: 1.18;
+      color: var(--ink);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      max-height: 100%;
+      width: 100%;
+    }
+    .note-msg.is-empty {
+      opacity: .38;
+    }
+    .note-msg.compact {
+      line-height: 1.04;
+    }
+    .note-heart {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      width: 18px;
+      height: 18px;
+      color: var(--pink);
+    }
+
+    .note-cover {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      transform-origin: left center;
+      transform: rotateY(-6deg);
+      transform-style: preserve-3d;
+      transition: transform .73s cubic-bezier(.27, .68, .3, 1);
+      z-index: 3;
+      border-radius: 2px 10px 10px 2px;
+      box-shadow: 0 12px 28px rgba(58, 18, 28, 0.18);
+    }
+    .note-book:not(.is-open):hover .note-cover {
+      transform: rotateY(-15deg);
+    }
+    .note-book.is-open .note-cover {
+      transform: rotateY(-173deg);
+    }
+    .note-cover-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 2px 10px 10px 2px;
+      overflow: hidden;
+    }
+    .note-cover-face svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .note-cover-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      transform: rotateY(180deg);
+      background: #fff9f2;
+      border-radius: 10px 2px 2px 10px;
+      border: 1px solid rgba(58, 30, 30, 0.14);
+      overflow: hidden;
+    }
+
+    @keyframes cover-fade {
+      from { opacity: .25; }
+      to { opacity: 1; }
+    }
+    .note-cover-face.is-fading svg {
+      animation: cover-fade 225ms var(--ease) both;
+    }
+
+    .note-controls {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .note-toggle-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid rgba(58, 30, 30, 0.2);
+      background: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      resize: vertical;
+    }
+    .note-textarea:focus {
+      outline: none;
+      border-color: var(--ink);
+    }
+    .note-ta-bar {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      opacity: .76;
+    }
+    .note-ta-actions {
+      display: flex;
+      gap: 14px;
+    }
+
+    /* Review & Done */
+    .rev-box {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(58, 30, 30, 0.14);
+      margin-bottom: 14px;
+    }
+    .rev-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .rev-h {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      opacity: .72;
+    }
+    .rev-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14.5px;
+    }
+    .rev-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .done-stamp {
+      width: 84px;
+      height: 84px;
+      margin: 4px auto 12px;
+      display: block;
+    }
+    @keyframes stamp-in {
+      from { transform: scale(.45) rotate(-30deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .done-stamp.is-animated {
+      animation: stamp-in .45s var(--ease-spring) both;
+    }
+    .done-h {
+      margin: 0 0 16px;
+      text-align: center;
+      font-family: "Anton", Impact, sans-serif;
+      font-size: 32px;
+      font-weight: 400;
+      text-transform: uppercase;
+    }
+    .packing-card {
+      margin-top: 16px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px 18px;
+      border: 1.5px solid rgba(58, 30, 30, 0.12);
+    }
+    .packing-card h4 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .packing-total {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px solid rgba(58, 30, 30, 0.12);
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tablet & phone (<=819px or portrait aspect) */
+    @media (max-width: 819px), (orientation: portrait) {
+      body {
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .stage {
+        width: 100%;
+        height: auto;
+        min-height: 100svh;
+        overflow: visible;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-bottom: 28px;
+      }
+      .hdr {
+        width: 100%;
+        height: auto;
+        padding: 16px 5% 10px;
+        grid-template-columns: 1fr auto;
+      }
+      .logo-btn .wordmark {
+        font-size: clamp(34px, 9vw, 56px);
+      }
+      .nav {
+        display: none;
+      }
+      .box-pill {
+        height: clamp(40px, 10.5vw, 52px);
+        padding: 0 14px;
+        gap: 8px;
+        font-size: clamp(13.5px, 3.6vw, 16px);
+      }
+      .box-bubble {
+        min-width: 24px;
+        height: 24px;
+        font-size: 13px;
+      }
+      .menu-btn {
+        display: inline-flex;
+      }
+
+      .eyebrow {
+        position: static;
+        transform: none;
+        margin-top: 10px;
+        font-size: clamp(11px, 3vw, 13px);
+      }
+
+      .name-holder {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        --t: min(18.5vw, 9.6svh);
+        margin-top: 28px;
+        height: calc(1.94 * var(--t));
+        pointer-events: none;
+      }
+      .flavour-name {
+        font-size: var(--t);
+      }
+      .flavour-name .line1 {
+        left: 5%;
+        top: 0;
+      }
+      .flavour-name .line2 {
+        right: 5%;
+        top: calc(.94 * var(--t));
+      }
+
+      .burst-stage {
+        position: relative;
+        top: auto;
+        left: auto !important;
+        transform: none;
+        --t: min(18.5vw, 9.6svh);
+        --pic: min(80vw, 40svh);
+        width: var(--pic);
+        height: var(--pic);
+        margin-top: calc(-1.02 * var(--t));
+      }
+
+      .seal {
+        left: auto;
+        top: auto;
+        right: 4%;
+        bottom: 6%;
+        width: min(21vw, 96px);
+      }
+
+      .lineup {
+        position: relative;
+        right: auto;
+        top: auto;
+        height: auto;
+        margin: 8px auto 14px;
+        --packet: clamp(62px, 17vw, 104px);
+        gap: 8px;
+      }
+      .round-btn {
+        width: clamp(39px, 10.5vw, 52px);
+        height: clamp(39px, 10.5vw, 52px);
+        font-size: 15px;
+      }
+      .picks {
+        gap: calc(.1 * var(--packet));
+        height: calc(1.18 * var(--packet));
+      }
+      .pick {
+        width: calc(.56 * var(--packet));
+      }
+
+      .buy-block {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: min(90%, 460px);
+        margin: 0 auto;
+        text-align: center;
+      }
+      .buy-desc {
+        max-width: none;
+        font-size: clamp(15px, 4vw, 20px);
+        text-wrap: balance;
+      }
+      .ing-link {
+        margin-top: 10px;
+        font-size: 14.5px;
+      }
+      .order-tools {
+        width: 100%;
+        height: clamp(50px, 13vw, 59px);
+        margin-top: 18px;
+        gap: 12px;
+        font-size: clamp(15px, 4.1vw, 18px);
+      }
+      .grow-note {
+        font-size: 13px;
+      }
+    }
+
+    @media (min-width: 600px) and (orientation: portrait) {
+      .name-holder,
+      .burst-stage {
+        --t: min(17vw, 9svh);
+      }
+      .burst-stage {
+        --pic: min(70vw, 44svh);
+      }
+    }
+
+    @media (max-width: 540px) {
+      dialog.drawer {
+        width: 100vw;
+      }
+      dialog.drawer[open] {
+        animation: drawer-up .34s var(--ease-drawer) both;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-flavour="0">
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <filter id="paper-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+      <symbol id="i-box" viewBox="0 0 24 24">
+        <path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z" />
+        <path d="M3.5 7.4 12 12l8.5-4.6M12 12v9.2" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24">
+        <path d="M4 9h16M4 15h16" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-burst" viewBox="0 0 24 24">
+        <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 12.5l4.6 4.6L19 7.5" />
+      </symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24">
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11" />
+      </symbol>
+      <symbol id="i-note" viewBox="0 0 24 24">
+        <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z" />
+        <path d="M12 15.2s-3.3-2.1-3.3-4.3a1.9 1.9 0 0 1 3.3-1.2 1.9 1.9 0 0 1 3.3 1.2c0 2.2-3.3 4.3-3.3 4.3z" />
+      </symbol>
+      <symbol id="i-wave" viewBox="0 0 72 9">
+        <path d="M2 5.5Q10.5 1 19 5.5T36 5.5T53 5.5T70 5.5" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <svg class="grain" aria-hidden="true">
+    <rect width="100%" height="100%" filter="url(#paper-grain)" />
+  </svg>
+
+  <main class="stage" id="stage">
+    <header class="hdr">
+      <button type="button" class="logo-btn pressable" data-act="home" aria-label="Nibbo! home">
+        <span class="wordmark">Nibbo!</span>
+      </button>
+
+      <nav class="nav" aria-label="Primary">
+        <button type="button" class="nav-btn is-active" data-act="open-flavours">
+          Flavours
+          <svg class="nav-wave" aria-hidden="true"><use href="#i-wave" /></svg>
+        </button>
+        <button type="button" class="nav-btn" data-act="open-story">Our story</button>
+        <button type="button" class="nav-btn" data-act="open-delivery-nav">Delivery</button>
+      </nav>
+
+      <div class="hdr-right">
+        <button type="button" class="box-pill pressable" data-act="open-box" id="myBoxBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-box" /></svg>
+          <span>My box</span>
+          <span class="box-bubble" id="boxCountBubble">0</span>
+        </button>
+        <button type="button" class="menu-btn pressable" data-act="open-menu" aria-label="Open menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="eyebrow">
+      <span class="eyebrow-burst" id="eyebrowBurst" aria-hidden="true">
+        <svg class="icon"><use href="#i-burst" /></svg>
+      </span>
+      <span>PROTEIN BAR</span>
+      <span class="eyebrow-rule" aria-hidden="true"></span>
+      <span class="eyebrow-idx" id="eyebrowIdx">01 / 05</span>
+    </div>
+
+    <div class="name-holder" id="nameHolder">
+      <h1 class="flavour-name" id="flavourName">
+        <span class="line1">Strawberry</span>
+        <span class="line2">Cocoa</span>
+      </h1>
+    </div>
+
+    <section class="burst-stage" id="burstStage" aria-label="Flavour showcase">
+      <div class="burst-shadow" aria-hidden="true"></div>
+      <div class="seal" aria-hidden="true" id="bestSellerSeal">
+        <svg viewBox="0 0 140 140">
+          <polygon id="sealStar" fill="#d55575" />
+          <text x="70" y="66" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="31" fill="#3a1e1e">BEST</text>
+          <text x="70" y="96" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="31" fill="#3a1e1e">SELLER</text>
+          <path d="M44 106q26-8 52 0" fill="none" stroke="#3a1e1e" stroke-width="3.4" stroke-linecap="round" />
+        </svg>
+      </div>
+      <!-- Burst items populated by JS -->
+    </section>
+
+    <section class="buy-block" aria-label="Flavour details">
+      <p class="buy-desc" id="buyDesc"></p>
+      <button type="button" class="ing-link" data-act="open-ing">
+        <span>Ingredients &amp; allergens</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+      </button>
+      <div class="order-tools" id="orderTools"></div>
+      <p class="grow-note" id="growNote" hidden></p>
+    </section>
+
+    <section class="lineup" aria-label="Choose flavour">
+      <button type="button" class="round-btn is-prev pressable" data-act="prev-flavour" aria-label="Previous flavour">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+      </button>
+      <div class="picks" id="picksList"></div>
+      <button type="button" class="round-btn pressable" data-act="next-flavour" aria-label="Next flavour">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+      </button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog class="drawer" id="drawer" aria-labelledby="drawerTitle">
+    <div class="d-hdr">
+      <button type="button" class="d-circle is-back pressable" id="drawerBack" data-act="drawer-back" aria-label="Back" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+      </button>
+      <h2 class="d-title" id="drawerTitle"></h2>
+      <span class="d-step" id="drawerStep" hidden></span>
+      <button type="button" class="d-circle pressable" id="drawerClose" data-act="drawer-close" aria-label="Close">
+        <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+      </button>
+    </div>
+    <div class="d-pane" id="drawerPane"></div>
+    <div class="d-ftr" id="drawerFooter"></div>
+  </dialog>
+
+  <div class="sr-only" aria-live="polite" id="liveAnnounce"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const EASE = 'cubic-bezier(.19,.75,.22,1)';
+      const EASE_BURST = 'cubic-bezier(.2,.75,.24,1)';
+      const EASE_OVERSHOOT = 'cubic-bezier(.17,.89,.32,1.2)';
+      const EASE_SPRING = 'cubic-bezier(.2,.86,.31,1.09)';
+
+      const FLAVOURS = [
+        {
+          id: 0,
+          name: 'Strawberry Cocoa',
+          lines: ['Strawberry', 'Cocoa'],
+          price: 295,
+          coat: 'Pink yoghurt coat',
+          bg: '#f7bdcb',
+          size: '45 g',
+          soldOut: false,
+          altId: null,
+          desc: 'Freeze-dried strawberries folded into a cocoa-nib bar with a pink yoghurt coat. 20g plant protein.',
+          ingredients: 'Pea & soya protein crispies (34%), pink yoghurt coating (24%) [cocoa butter, skimmed milk powder, yoghurt powder, beetroot extract], chicory root fibre, roasted cocoa nibs (11%), freeze-dried strawberry pieces (8%), sunflower oil, natural strawberry flavouring, sea salt.',
+          has: 'milk, soya',
+          may: 'peanuts, tree nuts',
+          burstUrl: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261213_152057_d873c6c0-3b67-489b-841c-9c889f0cfb91.png&w=1400&q=85',
+          altText: 'Snapped Strawberry Cocoa protein bar bursting mid-air with pink yoghurt splash and freeze-dried strawberries'
+        },
+        {
+          id: 1,
+          name: 'Toasted Almond',
+          lines: ['Toasted', 'Almond'],
+          price: 295,
+          coat: 'Milk chocolate coat',
+          bg: '#e8c2a6',
+          size: '45 g',
+          soldOut: false,
+          altId: null,
+          desc: 'Slow-roasted almonds and a ribbon of almond butter in a crisp cocoa bar, dipped in milk chocolate. 20g protein.',
+          ingredients: 'Milk & soya protein blend (32%), milk chocolate coating (24%) [cane sugar, cocoa butter, whole milk powder, cocoa mass, soya lecithin], slow-roasted almonds (16%), almond butter ribbon (12%), tapioca fibre, roasted cocoa powder, sea salt.',
+          has: 'almonds, milk, soya',
+          may: 'peanuts',
+          burstUrl: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261213_152218_b38d3ab7-7a66-49e6-a39b-1b8f3e3576ac.png&w=1400&q=85',
+          altText: 'Snapped Toasted Almond protein bar bursting mid-air with almond butter ribbon and roasted almonds'
+        },
+        {
+          id: 2,
+          name: 'Blueberry Oat',
+          lines: ['Blueberry', 'Oat'],
+          price: 275,
+          coat: 'Blueberry yoghurt coat',
+          bg: '#d9b8e8',
+          size: '45 g',
+          soldOut: false,
+          altId: null,
+          desc: 'Toasted oats and whole blueberries pressed into a soft-baked bar under a lilac yoghurt coat. 18g protein.',
+          ingredients: 'Whey & milk protein isolate (29%), blueberry yoghurt coating (23%) [cocoa butter, yoghurt powder, milk powder, spirulina & elderberry colour], toasted British oats (18%), dried wild blueberries (11%), chicory fibre, honey, lemon zest.',
+          has: 'oats, milk',
+          may: 'soya, tree nuts',
+          burstUrl: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261213_152220_3a7d4a0b-943e-48dc-8494-1dcbef33688e.png&w=1400&q=85',
+          altText: 'Snapped Blueberry Oat protein bar bursting mid-air with lilac yoghurt splash and whole blueberries'
+        },
+        {
+          id: 3,
+          name: 'Honey Vanilla',
+          lines: ['Honey', 'Vanilla'],
+          price: 295,
+          coat: 'White chocolate coat',
+          bg: '#f6d38a',
+          size: '45 g',
+          soldOut: false,
+          altId: null,
+          desc: 'A soft vanilla nougat centre with wildflower honey, dipped in a golden white-chocolate coat. 20g protein.',
+          ingredients: 'Milk & egg-white protein nougat (34%), golden white chocolate (25%) [cocoa butter, milk powder, caramelised sugar, soya lecithin], wildflower honey (14%), toasted rice crispies, Madagascar vanilla bean paste, sea salt.',
+          has: 'milk, soya, egg',
+          may: 'tree nuts, peanuts',
+          burstUrl: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261213_152222_9193f8ad-c6e4-4ba0-9edd-40396148bdfd.png&w=1400&q=85',
+          altText: 'Snapped Honey Vanilla protein bar bursting mid-air with golden honey splash and vanilla pods'
+        },
+        {
+          id: 4,
+          name: 'Cookie Dough',
+          lines: ['Cookie', 'Dough'],
+          price: 325,
+          coat: 'Dark cocoa coat',
+          bg: '#b8ccf0',
+          size: '45 g',
+          soldOut: true,
+          altId: 1,
+          desc: 'Chunky cookie dough and dark chocolate chips in a dark cocoa coat, with a swirl of vanilla cream. 20g protein.',
+          ingredients: 'Wheat & milk protein dough (33%), dark cocoa coating (23%) [cocoa mass, cocoa butter, raw cane sugar, soya lecithin], dark chocolate chips (12%), vanilla cream swirl (9%), oat syrup, brown sugar, sea salt.',
+          has: 'gluten, milk, soya',
+          may: 'tree nuts, peanuts',
+          burstUrl: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261213_152224_b85ee631-9a6f-447e-b93a-42fee6e8cd77.png&w=1400&q=85',
+          altText: 'Snapped Cookie Dough protein bar bursting mid-air with vanilla cream swirl and dark chocolate chips'
+        }
+      ];
+
+      const BOX_SIZES = [6, 12, 18];
+      const SIZE_WORDS = { 6: 'six', 12: 'twelve', 18: 'eighteen' };
+
+      const RECIPIENTS = [
+        { name: 'Tali Pip', addr: 'The Pantry Loft, 6 Crumble Lane, Larkfield' },
+        { name: 'Nico Ash', addr: 'Studio Nine, 21 Oatmeal Yard, Larkfield' },
+        { name: 'Uma Bloom', addr: 'Bramble Cottage, 9 Hazel Grove, Larkfield' }
+      ];
+
+      const ROUTES = [
+        { id: 0, name: 'Morning van', time: '10 am – 1 pm', price: 350 },
+        { id: 1, name: 'Evening courier', time: '5 – 8 pm', price: 550 }
+      ];
+
+      const COVERS = [
+        { id: 0, label: 'For you!' },
+        { id: 1, label: 'Happy birthday' },
+        { id: 2, label: 'Thank you!' }
+      ];
+
+      const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isStacked = () => window.matchMedia('(max-width: 819px), (orientation: portrait)').matches;
+      const fmt = (pence) => `£${(pence / 100).toFixed(2)}`;
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      function starPoints(cx, cy, outerR, innerR, points) {
+        const coords = [];
+        const total = points * 2;
+        for (let i = 0; i < total; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (Math.PI * 2 * i) / total - Math.PI / 2;
+          coords.push(`${(cx + Math.cos(a) * r).toFixed(1)},${(cy + Math.sin(a) * r).toFixed(1)}`);
+        }
+        return coords.join(' ');
+      }
+
+      // Build Best Seller 18-point star
+      const sealStar = document.getElementById('sealStar');
+      if (sealStar) {
+        sealStar.setAttribute('points', starPoints(70, 70, 68, 56, 18));
+      }
+
+      function coverSvg(coverIdx) {
+        if (coverIdx === 0) {
+          let rays = '';
+          for (let i = 0; i < 22; i++) {
+            const a1 = (Math.PI * 2 * i) / 22;
+            const a2 = a1 + (Math.PI / 22);
+            const x1 = (180 + Math.cos(a1) * 420).toFixed(1);
+            const y1 = (250 + Math.sin(a1) * 420).toFixed(1);
+            const x2 = (180 + Math.cos(a2) * 420).toFixed(1);
+            const y2 = (250 + Math.sin(a2) * 420).toFixed(1);
+            rays += `<polygon points="180,250 ${x1},${y1} ${x2},${y2}" fill="#ea9cb0"/>`;
+          }
+          return `<svg viewBox="0 0 360 462" aria-hidden="true">
+            <rect width="360" height="462" fill="#f4b6c2"/>
+            ${rays}
+            <circle cx="180" cy="250" r="96" fill="#d55575"/>
+            <rect x="132" y="216" width="96" height="58" rx="14" transform="rotate(-12 180 245)" fill="#fff8f3"/>
+            <rect x="142" y="227" width="76" height="36" rx="8" transform="rotate(-12 180 245)" fill="#f7bdcb"/>
+            <text x="180" y="96" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="84" fill="#3a1e1e">FOR YOU!</text>
+            <path d="M52 114q16-10 32 0t32 0 32 0 32 0 32 0 32 0 32 0 32 0" fill="none" stroke="#3a1e1e" stroke-width="5" stroke-linecap="round"/>
+            <text x="180" y="424" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="22" letter-spacing="1" fill="#3a1e1e">A LITTLE SNACK, A LOT OF LOVE</text>
+          </svg>`;
+        }
+        if (coverIdx === 1) {
+          return `<svg viewBox="0 0 360 462" aria-hidden="true">
+            <rect width="360" height="462" fill="#d9b8e8"/>
+            <rect x="44" y="48" width="22" height="9" rx="4.5" transform="rotate(-28 55 52)" fill="#f6d38a"/>
+            <rect x="292" y="64" width="22" height="9" rx="4.5" transform="rotate(24 303 68)" fill="#f4b6c2"/>
+            <rect x="38" y="220" width="22" height="9" rx="4.5" transform="rotate(18 49 224)" fill="#fff8f3"/>
+            <rect x="298" y="246" width="22" height="9" rx="4.5" transform="rotate(-22 309 250)" fill="#f6d38a"/>
+            <rect x="52" y="348" width="22" height="9" rx="4.5" transform="rotate(-16 63 352)" fill="#d55575"/>
+            <rect x="284" y="356" width="22" height="9" rx="4.5" transform="rotate(32 295 360)" fill="#fff8f3"/>
+            <rect x="112" y="198" width="18" height="8" rx="4" transform="rotate(-35 121 202)" fill="#fff8f3"/>
+            <rect x="234" y="206" width="18" height="8" rx="4" transform="rotate(28 243 210)" fill="#d55575"/>
+            <text x="180" y="96" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="74" fill="#3a1e1e">HAPPY</text>
+            <text x="180" y="168" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="74" fill="#3a1e1e">BIRTHDAY</text>
+            <rect x="108" y="286" width="144" height="68" rx="18" fill="#d55575"/>
+            <rect x="120" y="298" width="120" height="44" rx="10" fill="#f4b6c2"/>
+            <rect x="172" y="232" width="16" height="54" rx="5" fill="#fff8f3"/>
+            <path d="M180 198c9 12 11 22 0 29-11-7-9-17 0-29z" fill="#f6d38a"/>
+            <text x="180" y="424" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="22" letter-spacing="1" fill="#3a1e1e">MAKE A WISH, TAKE A BITE</text>
+          </svg>`;
+        }
+        const tyStar = starPoints(180, 272, 92, 76, 18);
+        let waves = '';
+        for (let i = 0; i < 7; i++) {
+          const y = 38 + i * 62;
+          waves += `<path d="M-10 ${y}q45-16 90 0t90 0 90 0 90 0 90 0" fill="none" stroke="#e8b45c" stroke-width="14" stroke-linecap="round"/>`;
+        }
+        return `<svg viewBox="0 0 360 462" aria-hidden="true">
+          <rect width="360" height="462" fill="#f6d38a"/>
+          ${waves}
+          <text x="180" y="72" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="24" letter-spacing="6" fill="#3a1e1e">A BIG FAT</text>
+          <text x="180" y="128" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="50" fill="#3a1e1e">CRUNCHY</text>
+          <polygon points="${tyStar}" fill="#3a1e1e"/>
+          <text x="180" y="266" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="44" fill="#f6d38a">THANK</text>
+          <text x="180" y="312" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="44" fill="#f6d38a">YOU!</text>
+          <text x="180" y="424" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="22" letter-spacing="1" fill="#3a1e1e">BAKED WITH THANKS</text>
+        </svg>`;
+      }
+
+      function stampSvg() {
+        const pts = starPoints(70, 70, 66, 56, 32);
+        return `<svg class="done-stamp is-animated" viewBox="0 0 140 140" aria-hidden="true">
+          <polygon points="${pts}" fill="#d55575"/>
+          <path d="M46 72l17 17 31-34" fill="none" stroke="#fff8f3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      // Delivery days helper
+      function getDeliveryDays() {
+        const now = new Date();
+        const days = [];
+        for (let i = 1; i <= 3; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12, 0, 0);
+          const weekday = i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'short' });
+          const dateLabel = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+          days.push({ idx: i - 1, date: d, weekday, dateLabel });
+        }
+        return days;
+      }
+
+      function isMorningClosed(dayIdx) {
+        if (dayIdx !== 0) return false;
+        const now = new Date();
+        return now.getHours() >= 14;
+      }
+
+      // State & Box Model
+      const state = {
+        flavour: 0,
+        qty: 1,
+        eyebrowAngle: 0,
+        slots: new Array(6).fill(null),
+        undoStack: [],
+        newSlots: new Set(),
+        noteText: '',
+        noteUndoStack: [],
+        noteCover: 0,
+        noteOpen: false,
+        coverFading: false,
+        stop: 0,
+        day: 0,
+        route: isMorningClosed(0) ? 1 : 0,
+        closedAlert: false,
+        drawerStack: [],
+        deliveryFromNav: false,
+        pendingAdd: null,
+        lastFocus: null
+      };
+
+      const box = {
+        get size() { return state.slots.length; },
+        get filled() { return state.slots.filter((v) => v !== null).length; },
+        get counts() {
+          const c = [0, 0, 0, 0, 0];
+          for (const s of state.slots) if (s !== null) c[s]++;
+          return c;
+        },
+        get subtotal() {
+          let sum = 0;
+          for (const s of state.slots) if (s !== null) sum += FLAVOURS[s].price;
+          return sum;
+        },
+        pushUndo(label, prevSlots) {
+          state.undoStack.push({ label, slots: prevSlots.slice() });
+          if (state.undoStack.length > 32) state.undoStack.shift();
+        },
+        undo() {
+          const entry = state.undoStack.pop();
+          if (!entry) return null;
+          state.slots = entry.slots.slice();
+          state.newSlots.clear();
+          return entry.label;
+        },
+        add(id, n) {
+          if (FLAVOURS[id].soldOut) return { ok: false, reason: 'soldout' };
+          const prev = state.slots.slice();
+          const curFilled = box.filled;
+          const needed = curFilled + n;
+          let targetSize = state.slots.length;
+          let grew = false;
+          if (needed > targetSize) {
+            const fit = BOX_SIZES.find((s) => s >= needed);
+            if (!fit) return { ok: false, reason: 'full' };
+            targetSize = fit;
+            grew = true;
+          }
+          const next = state.slots.slice();
+          while (next.length < targetSize) next.push(null);
+          const addedIdxs = new Set();
+          let rem = n;
+          for (let i = 0; i < next.length && rem > 0; i++) {
+            if (next[i] === null) {
+              next[i] = id;
+              addedIdxs.add(i);
+              rem--;
+            }
+          }
+          const label = grew ? `Packed in a ${targetSize}-bar box` : `Added ${n} ${FLAVOURS[id].name}`;
+          box.pushUndo(label, prev);
+          state.slots = next;
+          state.newSlots = addedIdxs;
+          return { ok: true, label, grew, targetSize };
+        },
+        replace(slot, id) {
+          if (FLAVOURS[id].soldOut) return false;
+          const prev = state.slots.slice();
+          box.pushUndo(`Swapped in ${FLAVOURS[id].name}`, prev);
+          state.slots[slot] = id;
+          state.newSlots = new Set([slot]);
+          return true;
+        },
+        remove(id) {
+          const idx = state.slots.lastIndexOf(id);
+          if (idx === -1) return false;
+          const prev = state.slots.slice();
+          box.pushUndo(`Removed ${FLAVOURS[id].name}`, prev);
+          state.slots[idx] = null;
+          state.newSlots.clear();
+          return true;
+        },
+        removeSlot(slot) {
+          const id = state.slots[slot];
+          if (id === null || id === undefined) return false;
+          const prev = state.slots.slice();
+          box.pushUndo(`Removed ${FLAVOURS[id].name}`, prev);
+          state.slots[slot] = null;
+          state.newSlots.clear();
+          return true;
+        },
+        resize(size, trim) {
+          const filledItems = state.slots.filter((v) => v !== null);
+          if (size < filledItems.length && !trim) return false;
+          const prev = state.slots.slice();
+          box.pushUndo(`Switched to ${size} bars`, prev);
+          const next = new Array(size).fill(null);
+          for (let i = 0; i < Math.min(size, filledItems.length); i++) {
+            next[i] = filledItems[i];
+          }
+          state.slots = next;
+          state.newSlots.clear();
+          return true;
+        },
+        mix() {
+          const avail = FLAVOURS.filter((f) => !f.soldOut).map((f) => f.id);
+          const prev = state.slots.slice();
+          const wasFull = box.filled === box.size;
+          const added = new Set();
+          if (!wasFull) {
+            const next = state.slots.slice();
+            const counts = box.counts;
+            for (let i = 0; i < next.length; i++) {
+              if (next[i] === null) {
+                let minId = avail[0];
+                for (const id of avail) {
+                  if (counts[id] < counts[minId]) minId = id;
+                }
+                next[i] = minId;
+                counts[minId]++;
+                added.add(i);
+              }
+            }
+            box.pushUndo('Filled with a mix', prev);
+            state.slots = next;
+            state.newSlots = added;
+          } else {
+            const offset = Math.floor(Math.random() * avail.length);
+            const next = new Array(box.size);
+            for (let i = 0; i < box.size; i++) {
+              next[i] = avail[(i + offset) % avail.length];
+              added.add(i);
+            }
+            // Ensure at least one recipe differs from prev
+            if (next.every((v, idx) => v === prev[idx])) {
+              const alt = avail.find((id) => id !== next[0]);
+              if (alt !== undefined) next[0] = alt;
+            }
+            box.pushUndo('Remixed the box', prev);
+            state.slots = next;
+            state.newSlots = added;
+          }
+        },
+        empty() {
+          if (box.filled === 0) return;
+          const prev = state.slots.slice();
+          box.pushUndo('Emptied the box', prev);
+          state.slots = new Array(box.size).fill(null);
+          state.newSlots.clear();
+        }
+      };
+
+      // DOM refs
+      const burstStage = document.getElementById('burstStage');
+      const picksList = document.getElementById('picksList');
+      const nameHolder = document.getElementById('nameHolder');
+      const flavourNameEl = document.getElementById('flavourName');
+      const eyebrowBurst = document.getElementById('eyebrowBurst');
+      const eyebrowIdx = document.getElementById('eyebrowIdx');
+      const buyDesc = document.getElementById('buyDesc');
+      const orderTools = document.getElementById('orderTools');
+      const growNote = document.getElementById('growNote');
+      const boxCountBubble = document.getElementById('boxCountBubble');
+      const myBoxBtn = document.getElementById('myBoxBtn');
+      const toastEl = document.getElementById('toast');
+      const drawerEl = document.getElementById('drawer');
+      const drawerBack = document.getElementById('drawerBack');
+      const drawerTitle = document.getElementById('drawerTitle');
+      const drawerStep = document.getElementById('drawerStep');
+      const drawerPane = document.getElementById('drawerPane');
+      const drawerFooter = document.getElementById('drawerFooter');
+      const liveAnnounce = document.getElementById('liveAnnounce');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      // Burst DOM & Pixel-Splitter
+      const burstEls = [];
+      const splitState = new Array(FLAVOURS.length).fill('idle'); // idle | splitting | done | failed
+      const floatAnims = new Array(FLAVOURS.length).fill(null).map(() => []);
+      let activeBurstAnim = null;
+
+      FLAVOURS.forEach((f, i) => {
+        const item = document.createElement('div');
+        item.className = 'burst-item' + (i === 0 ? ' is-active' : '');
+        item.dataset.flavour = String(i);
+        const img = document.createElement('img');
+        img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        img.src = f.burstUrl;
+        img.alt = f.altText;
+        item.appendChild(img);
+        burstStage.appendChild(item);
+        burstEls.push({ item, img, pieces: [] });
+      });
+
+      function stopFloating(idx) {
+        for (const anim of floatAnims[idx]) {
+          try { anim.cancel(); } catch {}
+        }
+        floatAnims[idx] = [];
+      }
+
+      function startFloating(idx) {
+        stopFloating(idx);
+        if (reducedMotion() || idx !== state.flavour) return;
+        const entry = burstEls[idx];
+        if (!entry || !entry.pieces.length) return;
+        entry.pieces.forEach((p, k) => {
+          const seed1 = Math.sin((k + 1) * 12.9898 + idx * 78.233) * 43758.5453;
+          const r1 = seed1 - Math.floor(seed1);
+          const seed2 = Math.sin((k + 1) * 93.9898 + idx * 17.13) * 24634.6345;
+          const r2 = seed2 - Math.floor(seed2);
+          const dx = (r1 * 5.4 - 2.7).toFixed(2);
+          const dy = (4 + r2 * 4).toFixed(2);
+          const rot = ((k % 2 === 0 ? 1 : -1) * (1.6 + r1 * 1.7)).toFixed(2);
+          const dur = Math.round(2400 + r2 * 1700);
+          const delay = -Math.round(r1 * dur);
+          const anim = p.canvas.animate(
+            [
+              { transform: 'translate(0, 0) rotate(0deg)' },
+              { transform: `translate(${dx}%, -${dy}%) rotate(${rot}deg)` }
+            ],
+            {
+              duration: dur,
+              direction: 'alternate',
+              iterations: Infinity,
+              easing: 'ease-in-out',
+              delay
+            }
+          );
+          floatAnims[idx].push(anim);
+        });
+      }
+
+      function flyOutPieces(idx) {
+        if (reducedMotion()) return;
+        const entry = burstEls[idx];
+        if (!entry || !entry.pieces.length) return;
+        entry.pieces.forEach((p, k) => {
+          const rotDir = k % 2 === 0 ? 1 : -1;
+          const rotMag = 24 + ((k * 17) % 31);
+          const delay = 70 + Math.round(p.distNorm * 190) + (k % 5) * 12;
+          p.canvas.animate(
+            [
+              {
+                transform: `translate(${p.txPct}%, ${p.tyPct}%) scale(.3) rotate(${rotDir * rotMag}deg)`,
+                opacity: 0
+              },
+              {
+                offset: 0.16,
+                opacity: 1
+              },
+              {
+                transform: 'none',
+                opacity: 1
+              }
+            ],
+            {
+              duration: 820,
+              easing: EASE_OVERSHOOT,
+              delay,
+              fill: 'backwards'
+            }
+          );
+        });
+      }
+
+      function splitBurst(idx) {
+        if (splitState[idx] === 'done' || splitState[idx] === 'splitting' || splitState[idx] === 'failed') {
+          return;
+        }
+        const entry = burstEls[idx];
+        const img = entry.img;
+        if (!img.complete || img.naturalWidth === 0) {
+          img.addEventListener('load', () => splitBurst(idx), { once: true });
+          return;
+        }
+        splitState[idx] = 'splitting';
+        try {
+          const W = Math.min(img.naturalWidth, 640);
+          const H = Math.min(img.naturalHeight, 640);
+          const work = document.createElement('canvas');
+          work.width = W;
+          work.height = H;
+          const wctx = work.getContext('2d', { willReadFrequently: true });
+          wctx.drawImage(img, 0, 0, W, H);
+          const imgData = wctx.getImageData(0, 0, W, H);
+          const data = imgData.data;
+          const total = W * H;
+          const labels = new Int32Array(total);
+          const queue = new Int32Array(total);
+          const regions = []; // { id, count, minX, minY, maxX, maxY, sumX, sumY }
+          let nextLabel = 1;
+
+          for (let i = 0; i < total; i++) {
+            if (labels[i] !== 0 || data[i * 4 + 3] < 40) continue;
+            const id = nextLabel++;
+            let head = 0;
+            let tail = 0;
+            queue[tail++] = i;
+            labels[i] = id;
+            let minX = W, minY = H, maxX = 0, maxY = 0;
+            let sumX = 0, sumY = 0;
+
+            while (head < tail) {
+              const p = queue[head++];
+              const x = p % W;
+              const y = (p - x) / W;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+              sumX += x;
+              sumY += y;
+
+              if (x > 0) {
+                const n = p - 1;
+                if (labels[n] === 0 && data[n * 4 + 3] >= 40) { labels[n] = id; queue[tail++] = n; }
+              }
+              if (x < W - 1) {
+                const n = p + 1;
+                if (labels[n] === 0 && data[n * 4 + 3] >= 40) { labels[n] = id; queue[tail++] = n; }
+              }
+              if (y > 0) {
+                const n = p - W;
+                if (labels[n] === 0 && data[n * 4 + 3] >= 40) { labels[n] = id; queue[tail++] = n; }
+              }
+              if (y < H - 1) {
+                const n = p + W;
+                if (labels[n] === 0 && data[n * 4 + 3] >= 40) { labels[n] = id; queue[tail++] = n; }
+              }
+            }
+            regions.push({ id, count: tail, minX, minY, maxX, maxY, sumX, sumY });
+          }
+
+          if (!regions.length) {
+            splitState[idx] = 'failed';
+            return;
+          }
+
+          regions.sort((a, b) => b.count - a.count);
+          const barReg = regions[0];
+          const minPiecePixels = total * 0.000015;
+          const pieceRegs = regions.slice(1).filter((r) => r.count > minPiecePixels);
+          const keepMap = new Map();
+          keepMap.set(barReg.id, barReg);
+          for (const r of pieceRegs) keepMap.set(r.id, r);
+
+          // Clear tiny noise labels
+          for (let i = 0; i < total; i++) {
+            if (labels[i] !== 0 && !keepMap.has(labels[i])) labels[i] = 0;
+          }
+
+          // 3 passes for soft edge pixels
+          const nextLabels = new Int32Array(labels);
+          for (let pass = 0; pass < 3; pass++) {
+            let changed = false;
+            for (let y = 0; y < H; y++) {
+              const row = y * W;
+              for (let x = 0; x < W; x++) {
+                const i = row + x;
+                if (labels[i] !== 0 || data[i * 4 + 3] === 0) continue;
+                let pick = 0;
+                if (x > 0 && labels[i - 1] !== 0) pick = labels[i - 1];
+                else if (x < W - 1 && labels[i + 1] !== 0) pick = labels[i + 1];
+                else if (y > 0 && labels[i - W] !== 0) pick = labels[i - W];
+                else if (y < H - 1 && labels[i + W] !== 0) pick = labels[i + W];
+                if (pick !== 0) {
+                  nextLabels[i] = pick;
+                  const reg = keepMap.get(pick);
+                  if (reg) {
+                    if (x < reg.minX) reg.minX = x;
+                    if (x > reg.maxX) reg.maxX = x;
+                    if (y < reg.minY) reg.minY = y;
+                    if (y > reg.maxY) reg.maxY = y;
+                  }
+                  changed = true;
+                }
+              }
+            }
+            labels.set(nextLabels);
+            if (!changed) break;
+          }
+
+          // Draw bar canvas
+          const barCanvas = document.createElement('canvas');
+          barCanvas.className = 'burst-bar';
+          barCanvas.width = W;
+          barCanvas.height = H;
+          const bctx = barCanvas.getContext('2d');
+          const barImgData = bctx.createImageData(W, H);
+          const bd = barImgData.data;
+          for (let i = 0; i < total; i++) {
+            if (labels[i] === barReg.id) {
+              const o = i * 4;
+              bd[o] = data[o];
+              bd[o + 1] = data[o + 1];
+              bd[o + 2] = data[o + 2];
+              bd[o + 3] = data[o + 3];
+            }
+          }
+          bctx.putImageData(barImgData, 0, 0);
+
+          const barCx = barReg.sumX / barReg.count;
+          const barCy = barReg.sumY / barReg.count;
+          const maxDist = Math.hypot(W * 0.5, H * 0.5) || 1;
+
+          const piecesLayer = document.createElement('div');
+          piecesLayer.className = 'burst-pieces';
+          const builtPieces = [];
+
+          for (const reg of pieceRegs) {
+            const pw = reg.maxX - reg.minX + 1;
+            const ph = reg.maxY - reg.minY + 1;
+            const pc = document.createElement('canvas');
+            pc.className = 'burst-piece';
+            pc.width = pw;
+            pc.height = ph;
+            pc.style.left = `${(reg.minX / W * 100).toFixed(3)}%`;
+            pc.style.top = `${(reg.minY / H * 100).toFixed(3)}%`;
+            pc.style.width = `${(pw / W * 100).toFixed(3)}%`;
+            pc.style.height = `${(ph / H * 100).toFixed(3)}%`;
+
+            const pctx = pc.getContext('2d');
+            const pData = pctx.createImageData(pw, ph);
+            const pd = pData.data;
+            for (let py = 0; py < ph; py++) {
+              const sy = reg.minY + py;
+              for (let px = 0; px < pw; px++) {
+                const sx = reg.minX + px;
+                const si = sy * W + sx;
+                if (labels[si] === reg.id) {
+                  const so = si * 4;
+                  const po = (py * pw + px) * 4;
+                  pd[po] = data[so];
+                  pd[po + 1] = data[so + 1];
+                  pd[po + 2] = data[so + 2];
+                  pd[po + 3] = data[so + 3];
+                }
+              }
+            }
+            pctx.putImageData(pData, 0, 0);
+            piecesLayer.appendChild(pc);
+
+            const cx = reg.minX + pw * 0.5;
+            const cy = reg.minY + ph * 0.5;
+            const dx = (barCx - cx) * 0.92;
+            const dy = (barCy - cy) * 0.92;
+            const txPct = ((dx / pw) * 100).toFixed(1);
+            const tyPct = ((dy / ph) * 100).toFixed(1);
+            const distNorm = Math.min(1, Math.hypot(cx - barCx, cy - barCy) / maxDist);
+
+            builtPieces.push({ canvas: pc, txPct, tyPct, distNorm });
+          }
+
+          entry.item.appendChild(piecesLayer);
+          entry.item.appendChild(barCanvas);
+          entry.item.classList.add('is-split');
+          entry.pieces = builtPieces;
+          splitState[idx] = 'done';
+
+          if (idx === state.flavour) {
+            flyOutPieces(idx);
+            startFloating(idx);
+          }
+        } catch {
+          splitState[idx] = 'failed';
+        }
+      }
+
+      // Build pack lineup picks
+      FLAVOURS.forEach((f, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pick';
+        btn.dataset.act = 'pick-flavour';
+        btn.dataset.idx = String(i);
+        btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+        btn.setAttribute('aria-label', f.name + (f.soldOut ? ' (Sold out)' : ''));
+        btn.innerHTML = `
+          <span class="pick-tip">${f.name}${f.soldOut ? ' · Sold out' : ''}</span>
+          <span class="pick-count" data-pick-count="${i}" hidden>0</span>
+          <span class="foil f${i}" aria-hidden="true"></span>
+          <span class="pick-curve" aria-hidden="true"></span>
+        `;
+        picksList.appendChild(btn);
+      });
+
+      // Toast handling
+      let toastHideTimer = null;
+      function clearToastTimers() {
+        if (toastHideTimer) {
+          clearTimeout(toastHideTimer);
+          toastHideTimer = null;
+        }
+      }
+      function hideToast() {
+        clearToastTimers();
+        toastEl.hidden = true;
+      }
+      function scheduleToastHide(ms) {
+        clearToastTimers();
+        toastHideTimer = setTimeout(() => {
+          hideToast();
+        }, ms);
+      }
+      function showToast(html) {
+        toastEl.innerHTML = html;
+        toastEl.hidden = false;
+        if (!reducedMotion()) {
+          toastEl.animate(
+            [
+              { opacity: 0, transform: 'translateY(-12px)' },
+              { opacity: 1, transform: 'translateY(0)' }
+            ],
+            { duration: 280, easing: EASE }
+          );
+        }
+        scheduleToastHide(4800);
+      }
+      toastEl.addEventListener('pointerenter', clearToastTimers);
+      toastEl.addEventListener('focusin', clearToastTimers);
+      toastEl.addEventListener('pointerleave', () => {
+        if (!toastEl.hidden) scheduleToastHide(2100);
+      });
+
+      function bumpBubble(peak) {
+        if (reducedMotion()) return;
+        boxCountBubble.animate(
+          [
+            { transform: 'scale(1)' },
+            { transform: `scale(${peak})` },
+            { transform: 'scale(1)' }
+          ],
+          { duration: peak > 1.33 ? 385 : 280, easing: EASE_SPRING }
+        );
+      }
+
+      function flyPackToBox(flavourId) {
+        if (reducedMotion()) return;
+        const toolsRect = orderTools.getBoundingClientRect();
+        const boxRect = myBoxBtn.getBoundingClientRect();
+        if (!toolsRect.width || !boxRect.width) return;
+
+        const fromX = toolsRect.left + 0.72 * toolsRect.width - 18;
+        const fromY = toolsRect.top - 28;
+        const toX = boxRect.right - 45;
+        const toY = boxRect.top - 11;
+
+        const el = document.createElement('span');
+        el.className = `foil f${flavourId} fly-pack`;
+        el.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(el);
+
+        const anim = el.animate(
+          [
+            { transform: `translate(${fromX}px, ${fromY}px) rotate(-14deg) scale(.6)`, opacity: 0 },
+            { offset: 0.21, transform: `translate(${fromX + 30}px, ${fromY - 41}px) rotate(-8deg) scale(1.17)`, opacity: 1 },
+            { offset: 0.65, transform: `translate(${0.44 * fromX + 0.56 * toX}px, ${toY + 0.18 * (fromY - toY)}px) rotate(18deg) scale(.86)`, opacity: 0.95 },
+            { transform: `translate(${toX}px, ${toY}px) rotate(-18deg) scale(.36)`, opacity: 0 }
+          ],
+          { duration: 635, easing: 'cubic-bezier(.35,.26,.28,1)' }
+        );
+        anim.onfinish = () => el.remove();
+        anim.oncancel = () => el.remove();
+      }
+
+      // Hero rendering
+      function renderHeaderCounts() {
+        const filled = box.filled;
+        boxCountBubble.textContent = String(filled);
+        const counts = box.counts;
+        for (let i = 0; i < FLAVOURS.length; i++) {
+          const badge = picksList.querySelector(`[data-pick-count="${i}"]`);
+          if (badge) {
+            badge.textContent = String(counts[i]);
+            badge.hidden = counts[i] === 0;
+          }
+        }
+      }
+
+      function renderOrderTools() {
+        const f = FLAVOURS[state.flavour];
+        const filled = box.filled;
+        const curSize = box.size;
+
+        if (f.soldOut) {
+          const alt = FLAVOURS[f.altId];
+          orderTools.innerHTML = `
+            <span class="sold-badge">
+              <svg class="icon" aria-hidden="true"><use href="#i-burst" /></svg>
+              Sold out
+            </span>
+            <button type="button" class="cta-pill pressable" data-act="try-alt" data-id="${alt.id}">
+              <span>Try ${alt.name}</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </button>
+          `;
+          growNote.hidden = true;
+          return;
+        }
+
+        if (filled >= 18) {
+          orderTools.innerHTML = `
+            <button type="button" class="cta-pill pressable" data-act="open-make-room" data-id="${f.id}" data-qty="1">
+              <span>Full box · Swap a bar</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </button>
+          `;
+          growNote.hidden = true;
+          return;
+        }
+
+        const maxAdd = 18 - filled;
+        if (state.qty > maxAdd) state.qty = Math.max(1, maxAdd);
+
+        orderTools.innerHTML = `
+          <div class="stepper" role="group" aria-label="Quantity">
+            <button type="button" class="step-btn" data-act="qty-dec" aria-label="Decrease quantity" ${state.qty <= 1 ? 'disabled' : ''}>
+              <svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg>
+            </button>
+            <span class="step-val" id="qtyVal">${state.qty}</span>
+            <button type="button" class="step-btn" data-act="qty-inc" aria-label="Increase quantity" ${state.qty >= maxAdd ? 'disabled' : ''}>
+              <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+            </button>
+          </div>
+          <button type="button" class="cta-pill pressable" data-act="add-to-box">
+            <span>Add to box</span>
+            <span class="cta-div" aria-hidden="true"></span>
+            <span class="cta-price">${fmt(f.price * state.qty)}</span>
+          </button>
+        `;
+
+        const needed = filled + state.qty;
+        if (filled > 0 && needed > curSize && needed <= 18) {
+          const nextSize = BOX_SIZES.find((s) => s >= needed);
+          growNote.textContent = `This moves your mix to a ${nextSize}-bar box.`;
+          growNote.hidden = false;
+        } else {
+          growNote.hidden = true;
+        }
+      }
+
+      function renderHero(opts = {}) {
+        const f = FLAVOURS[state.flavour];
+        document.body.dataset.flavour = String(state.flavour);
+        document.documentElement.style.setProperty('--bg', f.bg);
+        if (themeMeta) themeMeta.setAttribute('content', f.bg);
+
+        eyebrowIdx.textContent = `${pad2(state.flavour + 1)} / ${pad2(FLAVOURS.length)}`;
+        flavourNameEl.innerHTML = `
+          <span class="line1">${f.lines[0]}</span>
+          <span class="line2">${f.lines[1]}</span>
+        `;
+        buyDesc.textContent = f.desc;
+
+        burstEls.forEach((b, i) => {
+          b.item.classList.toggle('is-active', i === state.flavour);
+          if (i !== state.flavour) stopFloating(i);
+        });
+
+        picksList.querySelectorAll('.pick').forEach((btn, i) => {
+          btn.setAttribute('aria-pressed', i === state.flavour ? 'true' : 'false');
+        });
+
+        renderHeaderCounts();
+        renderOrderTools();
+
+        if (!opts.skipAnnounce) {
+          liveAnnounce.textContent = `${f.name}, ${fmt(f.price)}${f.soldOut ? ', sold out' : ''}`;
+        }
+      }
+
+      function switchFlavour(targetIdx, dirHint) {
+        const count = FLAVOURS.length;
+        const nextIdx = ((targetIdx % count) + count) % count;
+
+        if (nextIdx === state.flavour) {
+          if (!reducedMotion()) {
+            const activeItem = burstEls[state.flavour].item;
+            if (activeBurstAnim) activeBurstAnim.cancel();
+            activeBurstAnim = activeItem.animate(
+              [
+                { transform: 'scale(1) rotate(0deg)' },
+                { transform: 'scale(1.033) rotate(1.5deg)' },
+                { transform: 'scale(1) rotate(0deg)' }
+              ],
+              { duration: 420, easing: EASE }
+            );
+          }
+          return;
+        }
+
+        hideToast();
+        const dir = dirHint || (nextIdx > state.flavour ? 1 : -1);
+        state.flavour = nextIdx;
+        state.qty = 1;
+        state.eyebrowAngle += dir * 90;
+        eyebrowBurst.style.rotate = `${state.eyebrowAngle}deg`;
+
+        renderHero();
+
+        const entry = burstEls[nextIdx];
+        if (splitState[nextIdx] === 'idle') {
+          splitBurst(nextIdx);
+        } else if (splitState[nextIdx] === 'done') {
+          flyOutPieces(nextIdx);
+          startFloating(nextIdx);
+        }
+
+        if (!reducedMotion()) {
+          if (activeBurstAnim) activeBurstAnim.cancel();
+          activeBurstAnim = entry.item.animate(
+            [
+              { transform: `translateX(${dir * 9}%) rotate(${dir * 10}deg) scale(.88)` },
+              { transform: 'none' }
+            ],
+            { duration: 495, easing: EASE }
+          );
+
+          nameHolder.animate(
+            [
+              { opacity: 0, transform: 'translateY(10%) rotate(2deg)' },
+              { opacity: 1, transform: 'none' }
+            ],
+            { duration: 353, easing: EASE }
+          );
+
+          buyDesc.animate(
+            [
+              { opacity: 0.18, transform: 'translateY(7px)' },
+              { opacity: 1, transform: 'none' }
+            ],
+            { duration: 382, easing: EASE }
+          );
+        }
+      }
+
+      // Scroll stepping (exact algorithm)
+      const wheel = {
+        lastEventTime: 0,
+        lastDelta: 0,
+        recentDeltas: [],
+        armed: true,
+        lastStepTime: 0,
+        queuedDir: 0,
+        timer: null
+      };
+
+      function fireWheelStep(dir) {
+        wheel.lastStepTime = performance.now();
+        switchFlavour(state.flavour + dir, dir);
+      }
+
+      function requestWheelStep(dir) {
+        const now = performance.now();
+        const elapsed = now - wheel.lastStepTime;
+        if (elapsed >= 1100) {
+          if (wheel.timer) {
+            clearTimeout(wheel.timer);
+            wheel.timer = null;
+          }
+          wheel.queuedDir = 0;
+          fireWheelStep(dir);
+        } else {
+          wheel.queuedDir = dir;
+          if (!wheel.timer) {
+            wheel.timer = setTimeout(() => {
+              wheel.timer = null;
+              const qd = wheel.queuedDir;
+              wheel.queuedDir = 0;
+              if (qd !== 0 && !drawerEl.open) fireWheelStep(qd);
+            }, 1100 - elapsed);
+          }
+        }
+      }
+
+      window.addEventListener('wheel', (e) => {
+        if (drawerEl.open || e.ctrlKey) return;
+        if (isStacked() && (document.documentElement.scrollHeight - window.innerHeight > 60)) return;
+
+        let dy = e.deltaY;
+        let dx = e.deltaX;
+        if (e.deltaMode === 1) { dy *= 33; dx *= 33; }
+        else if (e.deltaMode === 2) { dy *= window.innerHeight; dx *= window.innerHeight; }
+
+        const dom = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+        const abs = Math.abs(dom);
+        if (abs < 1) return;
+        e.preventDefault();
+
+        const dir = dom > 0 ? 1 : -1;
+        const now = performance.now();
+
+        if (now - wheel.lastEventTime > 180) {
+          wheel.recentDeltas = [];
+          wheel.armed = true;
+        } else if (abs < wheel.lastDelta * 0.97) {
+          wheel.armed = true;
+        }
+
+        const avg = wheel.recentDeltas.length
+          ? wheel.recentDeltas.reduce((a, b) => a + b, 0) / wheel.recentDeltas.length
+          : 0;
+
+        if (wheel.armed && (wheel.recentDeltas.length === 0 || abs > 1.35 * avg + 2)) {
+          requestWheelStep(dir);
+          wheel.armed = false;
+        } else if (
+          wheel.recentDeltas.length >= 2 &&
+          abs >= 0.98 * avg &&
+          abs >= 8 &&
+          (now - wheel.lastStepTime) >= 1100
+        ) {
+          requestWheelStep(dir);
+        }
+
+        wheel.recentDeltas.push(abs);
+        if (wheel.recentDeltas.length > 4) wheel.recentDeltas.shift();
+        wheel.lastDelta = abs;
+        wheel.lastEventTime = now;
+      }, { passive: false });
+
+      // Swipe on stage
+      let swipeStart = null;
+      document.getElementById('stage').addEventListener('pointerdown', (e) => {
+        if (drawerEl.open || e.target.closest('button')) return;
+        swipeStart = { x: e.clientX, y: e.clientY };
+      });
+      document.getElementById('stage').addEventListener('pointerup', (e) => {
+        if (!swipeStart) return;
+        const dx = e.clientX - swipeStart.x;
+        const dy = e.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.abs(dx) > Math.max(45, 1.65 * Math.abs(dy))) {
+          switchFlavour(state.flavour + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+        }
+      });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.key === 'Escape' && drawerEl.open) {
+            e.preventDefault();
+            popSheet();
+          }
+          return;
+        }
+        if (drawerEl.open) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            popSheet();
+          }
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          switchFlavour(state.flavour + 1, 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          switchFlavour(state.flavour - 1, -1);
+        } else if (e.key === 'Escape' && !toastEl.hidden) {
+          hideToast();
+        }
+      });
+
+      // Drawer management
+      function renderCartonHtml(interactive = true, forceSlots = null) {
+        const slots = forceSlots || state.slots;
+        const multiRow = slots.length > 6;
+        const totalRows = Math.ceil(slots.length / 6);
+        let gridHtml = '';
+        for (let i = 0; i < slots.length; i++) {
+          const id = slots[i];
+          const row = Math.floor(i / 6);
+          const isUpper = multiRow && row < totalRows - 1;
+          const tip = ((i % 5) - 2) * 2.2;
+          const isNew = interactive && state.newSlots.has(i);
+          const staggerIdx = isNew ? Array.from(state.newSlots).indexOf(i) : 0;
+
+          if (id === null) {
+            if (interactive) {
+              gridHtml += `<button type="button" class="slot-btn is-empty ${isUpper ? 'slot-row-upper' : ''}" data-act="slot-pick" data-slot="${i}" aria-label="Empty slot ${i + 1}, pick a bar"><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></button>`;
+            } else {
+              gridHtml += `<div class="slot-btn is-empty ${isUpper ? 'slot-row-upper' : ''}" aria-hidden="true"><svg class="icon"><use href="#i-plus" /></svg></div>`;
+            }
+          } else {
+            const f = FLAVOURS[id];
+            if (interactive) {
+              gridHtml += `<button type="button" class="slot-btn is-filled ${isUpper ? 'slot-row-upper' : ''} ${isNew ? 'is-new' : ''}" style="--tip:${tip}deg;--stagger:${staggerIdx * 38}ms" data-act="slot-swap" data-slot="${i}" aria-label="Slot ${i + 1}: ${f.name}, click to swap"><span class="foil f${id}" aria-hidden="true"></span></button>`;
+            } else {
+              gridHtml += `<div class="slot-btn is-filled ${isUpper ? 'slot-row-upper' : ''}" style="--tip:${tip}deg" aria-hidden="true"><span class="foil f${id}"></span></div>`;
+            }
+          }
+        }
+        return `
+          <div class="carton">
+            <div class="carton-grid ${multiRow ? 'has-multi' : ''}">${gridHtml}</div>
+            <div class="carton-lip">✱ KEEP COOL · Nibbo! · PROTEIN BAR ✱</div>
+          </div>
+        `;
+      }
+
+      function syncDeliveryWindow(fromRefresh = false) {
+        const closed = isMorningClosed(state.day);
+        if (closed && state.route === 0) {
+          state.route = 1;
+          if (fromRefresh) state.closedAlert = true;
+        } else if (!closed) {
+          state.closedAlert = false;
+        }
+      }
+
+      function getAllergenSummary() {
+        const hasSet = new Set();
+        const maySet = new Set();
+        for (const s of state.slots) {
+          if (s === null) continue;
+          FLAVOURS[s].has.split(',').forEach((x) => hasSet.add(x.trim()));
+          FLAVOURS[s].may.split(',').forEach((x) => maySet.add(x.trim()));
+        }
+        for (const h of hasSet) maySet.delete(h);
+        return {
+          has: Array.from(hasSet).join(', ') || 'none',
+          may: Array.from(maySet).join(', ') || 'none'
+        };
+      }
+
+      function fitNoteMessage() {
+        const el = document.getElementById('noteMsgText');
+        const wrap = document.getElementById('noteMsgWrap');
+        if (!el || !wrap) return;
+        const w = wrap.clientWidth || 160;
+        let size = Math.min(24, Math.max(16, Math.round(w * 0.147)));
+        el.classList.remove('compact');
+        el.style.fontSize = `${size}px`;
+        while (size > 9 && (el.scrollHeight > wrap.clientHeight || el.scrollWidth > wrap.clientWidth)) {
+          size -= 1;
+          el.style.fontSize = `${size}px`;
+        }
+        if (size <= 9 && (el.scrollHeight > wrap.clientHeight || el.scrollWidth > wrap.clientWidth)) {
+          el.classList.add('compact');
+          el.style.fontSize = '8.5px';
+        }
+      }
+
+      function renderSheet(animDir = 0) {
+        const top = state.drawerStack[state.drawerStack.length - 1];
+        if (!top) return;
+
+        drawerBack.hidden = state.drawerStack.length <= 1;
+        let title = '';
+        let stepLabel = '';
+        let bodyHtml = '';
+        let footerHtml = '';
+
+        const footerPreview = '<p class="d-preview-note">Local preview · Nothing will be charged or sent</p>';
+
+        if (top.id === 'menu') {
+          title = 'Menu';
+          bodyHtml = `
+            <div class="d-menu-list">
+              <button type="button" class="d-menu-row" data-act="push-flavours"><span>Flavours</span><span class="d-menu-meta">05 bars</span></button>
+              <button type="button" class="d-menu-row" data-act="push-story"><span>Our story</span><span class="d-menu-meta">Crumble Lane</span></button>
+              <button type="button" class="d-menu-row" data-act="push-delivery-nav"><span>Delivery</span><span class="d-menu-meta">${ROUTES[state.route].name}</span></button>
+              <button type="button" class="d-menu-row" data-act="push-box"><span>My box</span><span class="d-menu-meta">${box.filled} of ${box.size}</span></button>
+            </div>
+          `;
+          footerHtml = `<div class="d-ftr-row"><button type="button" class="d-cta pressable" data-act="drawer-close">Keep browsing</button></div>${footerPreview}`;
+        }
+
+        else if (top.id === 'flavours') {
+          title = 'Flavours';
+          bodyHtml = `
+            <p class="d-lead">Real fruit. A crunchy middle. One big snap.</p>
+            <div class="flav-list">
+              ${FLAVOURS.map((f) => `
+                <button type="button" class="flav-row" data-act="select-flavour-close" data-id="${f.id}" aria-pressed="${f.id === state.flavour}">
+                  <span class="foil f${f.id}" aria-hidden="true"></span>
+                  <div class="flav-info">
+                    <div class="flav-name">${f.name}${f.soldOut ? ' · Sold out' : ''}</div>
+                    <div class="flav-coat">${f.coat}</div>
+                  </div>
+                  <div class="flav-price">
+                    <span>${fmt(f.price)}</span>
+                    ${f.id === state.flavour ? '<svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>' : ''}
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+            <p class="d-note">Each bar is 45 g. Mix 6, 12 or 18 in one box.</p>
+          `;
+          footerHtml = `<div class="d-ftr-row"><button type="button" class="d-cta pressable" data-act="push-box">Open my box</button></div>${footerPreview}`;
+        }
+
+        else if (top.id === 'story') {
+          title = 'Our story';
+          bodyHtml = `
+            <div class="story-card">
+              <span class="wordmark">Nibbo!</span>
+              <div class="story-fan" aria-hidden="true">
+                <span class="foil f0"></span>
+                <span class="foil f1"></span>
+                <span class="foil f3"></span>
+              </div>
+            </div>
+            <h3 class="story-h">Two flatmates. One oven.</h3>
+            <p class="story-p">Ada and Remy started Nibbo! in a narrow kitchen above a dry-cleaner on Crumble Lane, bored of chalky bars that bent like wet cardboard.</p>
+            <p class="story-p">Every batch is still pressed around crisp nibs, roasted nuts and freeze-dried berries, then dipped in a thick snap coat so the first bite cracks clean in two.</p>
+            <p class="story-p">No filler syrups, no chalky aftertaste — just twenty grams of protein packed in bright foil and delivered fresh to Larkfield doorsteps.</p>
+            <p class="story-sig">Ada &amp; Remy</p>
+          `;
+          footerHtml = `<div class="d-ftr-row"><button type="button" class="d-cta pressable" data-act="push-flavours">Meet the flavours</button></div>${footerPreview}`;
+        }
+
+        else if (top.id === 'ing') {
+          const f = FLAVOURS[top.flavourId ?? state.flavour];
+          title = 'Ingredients';
+          bodyHtml = `
+            <div class="ing-head">
+              <span class="foil f${f.id}" aria-hidden="true"></span>
+              <div>
+                <h3 class="ing-h">${f.name}</h3>
+                <p class="ing-meta">${f.coat} · ${f.size}</p>
+              </div>
+            </div>
+            <div class="ing-sec">
+              <h4>Ingredients</h4>
+              <p>${f.ingredients}</p>
+            </div>
+            <div class="ing-sec">
+              <h4>Allergens</h4>
+              <p>Contains ${f.has}. May contain ${f.may}.</p>
+            </div>
+            ${f.soldOut ? `
+              <div class="alt-card">
+                <span class="foil f${f.altId}" aria-hidden="true"></span>
+                <div class="alt-card-body">
+                  <div class="alt-card-title">${f.name} is sold out</div>
+                  <div class="alt-card-sub">Try ${FLAVOURS[f.altId].name} instead — same crunch, 20g protein.</div>
+                </div>
+                <button type="button" class="text-link" data-act="try-alt-close" data-id="${f.altId}">Switch</button>
+              </div>
+            ` : ''}
+          `;
+          footerHtml = f.soldOut
+            ? `<div class="d-ftr-row"><button type="button" class="d-cta pressable" data-act="try-alt-close" data-id="${f.altId}">Try ${FLAVOURS[f.altId].name}</button></div>${footerPreview}`
+            : `<div class="d-ftr-row"><button type="button" class="d-cta pressable" data-act="add-from-ing" data-id="${f.id}">Add to box · ${fmt(f.price)}</button></div>${footerPreview}`;
+        }
+
+        else if (top.id === 'box-ing') {
+          title = 'Box ingredients';
+          const counts = box.counts;
+          const summary = getAllergenSummary();
+          const activeFlavours = FLAVOURS.filter((f) => counts[f.id] > 0);
+          bodyHtml = `
+            <div class="ing-sec">
+              <h4>Allergen summary across this box</h4>
+              <p>${box.filled === 0 ? 'Your box is empty — add bars to see allergens.' : `Contains ${summary.has}. May contain ${summary.may}.`}</p>
+            </div>
+            ${activeFlavours.map((f) => `
+              <div class="ing-head" style="margin-top:16px">
+                <span class="foil f${f.id}" aria-hidden="true"></span>
+                <div>
+                  <h3 class="ing-h">${f.name}</h3>
+                  <p class="ing-meta">${counts[f.id]} × ${f.size} · Contains ${f.has}</p>
+                </div>
+              </div>
+              <p class="story-p" style="font-size:14px">${f.ingredients}</p>
+            `).join('')}
+          `;
+          footerHtml = `<div class="d-ftr-row"><button type="button" class="d-cta pressable" data-act="drawer-back">Back to box</button></div>${footerPreview}`;
+        }
+
+        else if (top.id === 'box') {
+          title = 'My box';
+          stepLabel = '01 / 04';
+          const filled = box.filled;
+          const size = box.size;
+          const rem = size - filled;
+          const counts = box.counts;
+          const lastUndo = state.undoStack.length ? state.undoStack[state.undoStack.length - 1].label : '';
+
+          bodyHtml = `
+            <div class="box-top">
+              <h3 class="box-top-h">How hungry?</h3>
+              <button type="button" class="undo-link" data-act="box-undo" ${state.undoStack.length ? '' : 'disabled'} title="${lastUndo}">
+                <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>
+                <span>Undo</span>
+              </button>
+            </div>
+            <div class="size-row" role="group" aria-label="Box size">
+              ${BOX_SIZES.map((sz, i) => `
+                <button type="button" class="size-btn" data-act="box-size" data-size="${sz}" aria-pressed="${size === sz}">
+                  <span class="size-n">${sz} bars</span>
+                  <span class="size-sub">${i + 1} each</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${renderCartonHtml(true)}
+
+            <div class="carton-meta">
+              <span>${filled} of ${size} packed</span>
+              ${filled === size ? '<button type="button" class="text-link" data-act="box-mix">Remix</button>' : ''}
+            </div>
+
+            <button type="button" class="d-row-btn" data-act="push-box-ing">
+              <span class="d-row-left">
+                <svg class="icon" aria-hidden="true"><use href="#i-burst" /></svg>
+                <span>Ingredients &amp; allergens</span>
+              </span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </button>
+
+            <div class="box-steppers">
+              ${FLAVOURS.filter((f) => !f.soldOut).map((f) => `
+                <div class="box-f-row">
+                  <span class="foil f${f.id}" aria-hidden="true"></span>
+                  <div class="box-f-info">
+                    <div class="box-f-name">${f.name}</div>
+                    <div class="box-f-price">${fmt(f.price)}</div>
+                  </div>
+                  <div class="mini-step">
+                    <button type="button" data-act="box-dec" data-id="${f.id}" aria-label="Remove one ${f.name}" ${counts[f.id] <= 0 ? 'disabled' : ''}>
+                      <svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg>
+                    </button>
+                    <span>${counts[f.id]}</span>
+                    <button type="button" data-act="box-inc" data-id="${f.id}" aria-label="Add one ${f.name}" ${filled >= 18 ? 'disabled' : ''}>
+                      <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <button type="button" class="d-row-btn" data-act="push-note">
+              <span class="d-row-left">
+                <svg class="icon" aria-hidden="true"><use href="#i-note" /></svg>
+                <span>Add a gift note</span>
+                ${state.noteText.trim() ? `<span class="d-row-sub">· “${state.noteText.trim().slice(0, 24)}…”</span>` : ''}
+              </span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </button>
+
+            <div class="box-links">
+              <button type="button" class="text-link" data-act="drawer-close">Keep browsing</button>
+              <button type="button" class="text-link" data-act="box-empty" ${filled === 0 ? 'disabled' : ''}>Empty box</button>
+            </div>
+          `;
+
+          let mainCta = '';
+          if (filled === 0) {
+            mainCta = `<button type="button" class="d-cta pressable" data-act="box-mix">Fill with a mix</button>`;
+          } else if (rem > 0) {
+            mainCta = `<button type="button" class="d-cta pressable" data-act="box-mix">Mix in ${rem} ${rem === 1 ? 'bar' : 'bars'}</button>`;
+          } else {
+            mainCta = `<button type="button" class="d-cta pressable" data-act="push-delivery"><span>Delivery</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>`;
+          }
+
+          footerHtml = `
+            <div class="d-ftr-row">
+              <div class="d-sub">
+                <span class="d-sub-label">Subtotal</span>
+                <span class="d-sub-val">${fmt(box.subtotal)}</span>
+              </div>
+              ${mainCta}
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        else if (top.id === 'pick') {
+          title = 'Pick a bar';
+          const slot = top.slot;
+          bodyHtml = `
+            <p class="d-lead">Choose a bar for slot ${slot + 1} of ${box.size}.</p>
+            <div class="flav-list">
+              ${FLAVOURS.filter((f) => !f.soldOut).map((f) => `
+                <button type="button" class="flav-row" data-act="pick-slot-bar" data-slot="${slot}" data-id="${f.id}">
+                  <span class="foil f${f.id}" aria-hidden="true"></span>
+                  <div class="flav-info">
+                    <div class="flav-name">${f.name}</div>
+                    <div class="flav-coat">${f.coat}</div>
+                  </div>
+                  <div class="flav-price">${fmt(f.price)}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          footerHtml = `<div class="d-ftr-row"><button type="button" class="d-cta-sec pressable" data-act="drawer-back">Cancel</button></div>${footerPreview}`;
+        }
+
+        else if (top.id === 'swap') {
+          const slot = top.slot;
+          const curId = state.slots[slot];
+          const cur = FLAVOURS[curId];
+          title = 'Swap a bar';
+          bodyHtml = `
+            <div class="ing-head">
+              <span class="foil f${cur.id}" aria-hidden="true"></span>
+              <div>
+                <h3 class="ing-h">Slot ${slot + 1}: ${cur.name}</h3>
+                <p class="ing-meta">${cur.coat} · ${fmt(cur.price)}</p>
+              </div>
+            </div>
+            <p class="d-lead">Pick a different flavour for this slot.</p>
+            <div class="flav-list">
+              ${FLAVOURS.filter((f) => !f.soldOut).map((f) => `
+                <button type="button" class="flav-row" data-act="swap-slot-bar" data-slot="${slot}" data-id="${f.id}" aria-pressed="${f.id === curId}">
+                  <span class="foil f${f.id}" aria-hidden="true"></span>
+                  <div class="flav-info">
+                    <div class="flav-name">${f.name}</div>
+                    <div class="flav-coat">${f.coat}</div>
+                  </div>
+                  <div class="flav-price">${fmt(f.price)}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          footerHtml = `
+            <div class="d-ftr-row">
+              <button type="button" class="d-cta-sec pressable" data-act="remove-slot-bar" data-slot="${slot}">Remove bar</button>
+              <button type="button" class="d-cta pressable" data-act="drawer-back">Keep ${cur.name}</button>
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        else if (top.id === 'make-room') {
+          const addId = top.addId;
+          const addQty = top.qty || 1;
+          const addFlav = FLAVOURS[addId];
+          const nextSize = BOX_SIZES.find((s) => s > box.size && s >= box.filled + addQty);
+          title = 'Make room';
+          const counts = box.counts;
+          bodyHtml = `
+            <p class="d-lead">Your ${box.size}-bar box is full. Pick a flavour to replace with ${addFlav.name}${nextSize ? `, or grow to ${nextSize} bars` : ''}.</p>
+            <div class="flav-list">
+              ${FLAVOURS.filter((f) => counts[f.id] > 0 && f.id !== addId).map((f) => `
+                <button type="button" class="flav-row" data-act="replace-one-with" data-old="${f.id}" data-new="${addId}">
+                  <span class="foil f${f.id}" aria-hidden="true"></span>
+                  <div class="flav-info">
+                    <div class="flav-name">Replace 1 ${f.name}</div>
+                    <div class="flav-coat">${counts[f.id]} in box</div>
+                  </div>
+                  <div class="flav-price">Swap</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          footerHtml = nextSize
+            ? `<div class="d-ftr-row"><button type="button" class="d-cta pressable" data-act="grow-and-add" data-size="${nextSize}" data-id="${addId}" data-qty="${addQty}">Grow to ${nextSize} &amp; add</button></div>${footerPreview}`
+            : `<div class="d-ftr-row"><button type="button" class="d-cta-sec pressable" data-act="drawer-back">Back</button></div>${footerPreview}`;
+        }
+
+        else if (top.id === 'smaller') {
+          const newSize = top.size;
+          const filledItems = state.slots.filter((v) => v !== null);
+          const kept = filledItems.slice(0, newSize);
+          const dropped = filledItems.slice(newSize);
+          const dropCounts = {};
+          dropped.forEach((id) => { dropCounts[id] = (dropCounts[id] || 0) + 1; });
+
+          title = 'Smaller box';
+          bodyHtml = `
+            <p class="d-lead">Switching to a ${newSize}-bar box keeps these ${newSize} bars and takes out ${dropped.length}.</p>
+            ${renderCartonHtml(false, kept)}
+            <p class="sec-label">What comes out</p>
+            <div class="rev-lines">
+              ${Object.entries(dropCounts).map(([id, n]) => `
+                <div class="rev-line">
+                  <span>${n} × ${FLAVOURS[Number(id)].name}</span>
+                  <span>−${fmt(FLAVOURS[Number(id)].price * n)}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          footerHtml = `
+            <div class="d-ftr-row">
+              <button type="button" class="d-cta-sec pressable" data-act="drawer-back">Keep ${box.size}</button>
+              <button type="button" class="d-cta pressable" data-act="confirm-smaller" data-size="${newSize}">Switch to ${newSize} bars</button>
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        else if (top.id === 'sold-out') {
+          const f = FLAVOURS[top.flavourId];
+          const alt = FLAVOURS[f.altId];
+          title = 'Sold out';
+          bodyHtml = `
+            <p class="d-lead">${f.name} is sold out right now.</p>
+            <div class="alt-card">
+              <span class="foil f${alt.id}" aria-hidden="true"></span>
+              <div class="alt-card-body">
+                <div class="alt-card-title">Recommended: ${alt.name}</div>
+                <div class="alt-card-sub">${alt.desc}</div>
+              </div>
+            </div>
+          `;
+          footerHtml = `
+            <div class="d-ftr-row">
+              <button type="button" class="d-cta pressable" data-act="try-alt-close" data-id="${alt.id}">Try ${alt.name}</button>
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        else if (top.id === 'delivery') {
+          syncDeliveryWindow(false);
+          title = 'Delivery';
+          stepLabel = '02 / 04';
+          const days = getDeliveryDays();
+          const morningClosed = isMorningClosed(state.day);
+          const selectedRoute = ROUTES[state.route];
+
+          bodyHtml = `
+            <p class="d-lead">Fresh to the doorstep.</p>
+            <div class="day-grid" role="group" aria-label="Delivery day">
+              ${days.map((d) => `
+                <button type="button" class="day-btn" data-act="set-day" data-day="${d.idx}" aria-pressed="${state.day === d.idx}">
+                  <span class="day-top">${d.weekday}</span>
+                  <span class="day-main">${d.dateLabel}</span>
+                </button>
+              `).join('')}
+            </div>
+            <p class="d-note" style="margin:0 0 14px">Cut-off is 14:00 local time for next-day morning van slots.</p>
+            ${(morningClosed || state.closedAlert) ? `
+              <div class="cutoff-alert" role="alert">
+                Tomorrow’s morning van closed at 14:00 — evening courier is selected for tomorrow.
+              </div>
+            ` : ''}
+
+            <p class="sec-label">Window</p>
+            <div class="radio-list" role="radiogroup" aria-label="Delivery window">
+              ${ROUTES.map((r) => {
+                const closed = r.id === 0 && morningClosed;
+                return `
+                  <button type="button" class="radio-row ${closed ? 'is-closed' : ''}" data-act="set-route" data-route="${r.id}" aria-pressed="${state.route === r.id}" ${closed ? 'disabled' : ''}>
+                    <div>
+                      <div class="radio-title">${r.name}</div>
+                      <div class="radio-sub">${closed ? 'Closed for tomorrow (after 14:00)' : r.time}</div>
+                    </div>
+                    <div class="radio-right">${closed ? 'Closed' : fmt(r.price)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <p class="sec-label">Sample recipient</p>
+            <div class="radio-list" role="radiogroup" aria-label="Recipient">
+              ${RECIPIENTS.map((rec, i) => `
+                <button type="button" class="radio-row" data-act="set-stop" data-stop="${i}" aria-pressed="${state.stop === i}">
+                  <div>
+                    <div class="radio-title">${rec.name}</div>
+                    <div class="radio-sub">${rec.addr}</div>
+                  </div>
+                  <div class="radio-right">${state.stop === i ? '<svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>' : ''}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+
+          let ctaBtn = '';
+          if (state.deliveryFromNav) {
+            ctaBtn = `<button type="button" class="d-cta pressable" data-act="save-delivery-nav">Save delivery ✓</button>`;
+          } else {
+            ctaBtn = `<button type="button" class="d-cta pressable" data-act="push-note"><span>Gift note</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>`;
+          }
+
+          footerHtml = `
+            <div class="d-ftr-row">
+              <div class="d-sub">
+                <span class="d-sub-label">Delivery</span>
+                <span class="d-sub-val">${fmt(selectedRoute.price)}</span>
+              </div>
+              ${ctaBtn}
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        else if (top.id === 'note') {
+          title = 'Gift note';
+          stepLabel = '03 / 04';
+          const counts = box.counts;
+          const topIds = FLAVOURS.filter((f) => counts[f.id] > 0).map((f) => f.id);
+          const leftPack1 = topIds[0] ?? 0;
+          const leftPack2 = topIds[1] ?? (leftPack1 === 0 ? 1 : 0);
+          const msgDisplay = state.noteText.trim() || 'Six bars, six snack breaks. First one to the cupboard gets dibs!';
+
+          bodyHtml = `
+            <div class="cover-pills" role="group" aria-label="Card cover">
+              ${COVERS.map((c) => `
+                <button type="button" class="cover-pill" data-act="set-cover" data-cover="${c.id}" aria-pressed="${state.noteCover === c.id}">${c.label}</button>
+              `).join('')}
+            </div>
+
+            <div class="note-stage">
+              <div class="note-book ${state.noteOpen ? 'is-open' : ''}" data-act="toggle-note-open" role="button" tabindex="0" aria-label="${state.noteOpen ? 'Fold gift note' : 'Open gift note'}">
+                <div class="note-left" aria-hidden="true"></div>
+                <div class="note-right">
+                  <div class="note-msg-wrap" id="noteMsgWrap">
+                    <p class="note-msg ${state.noteText.trim() ? '' : 'is-empty'}" id="noteMsgText">${escapeHtml(msgDisplay)}</p>
+                  </div>
+                  <svg class="note-heart" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20s-7-4.5-7-9.2A4.1 4.1 0 0 1 12 8.2a4.1 4.1 0 0 1 7 2.6C19 15.5 12 20 12 20z" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="note-cover">
+                  <div class="note-cover-face ${state.coverFading ? 'is-fading' : ''}">${coverSvg(state.noteCover)}</div>
+                  <div class="note-cover-back">
+                    <div class="note-left-inner">
+                      <div class="note-taped">
+                        <span class="note-tape-wrap"><span class="foil f${leftPack1}" aria-hidden="true"></span></span>
+                        <span class="note-tape-wrap"><span class="foil f${leftPack2}" aria-hidden="true"></span></span>
+                      </div>
+                      <span class="wordmark">Nibbo!</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="note-controls">
+              <button type="button" class="note-toggle-btn" data-act="toggle-note-open">${state.noteOpen ? 'Fold note' : 'Open note'}</button>
+            </div>
+
+            <label class="sr-only" for="noteInput">Gift message</label>
+            <textarea class="note-textarea" id="noteInput" maxlength="120" placeholder="Six bars, six snack breaks. First one to the cupboard gets dibs!">${escapeHtml(state.noteText)}</textarea>
+            <div class="note-ta-bar">
+              <span id="noteCharCount">${state.noteText.length} / 120</span>
+              <div class="note-ta-actions">
+                <button type="button" class="text-link" data-act="note-clear" ${state.noteText.length ? '' : 'disabled'}>Clear</button>
+                <button type="button" class="text-link" data-act="note-undo" ${state.noteUndoStack.length ? '' : 'disabled'}>Undo</button>
+              </div>
+            </div>
+          `;
+          footerHtml = `
+            <div class="d-ftr-row">
+              <button type="button" class="d-cta pressable" data-act="push-review"><span>Review</span><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></button>
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        else if (top.id === 'review') {
+          syncDeliveryWindow(false);
+          title = 'Review';
+          stepLabel = '04 / 04';
+          const days = getDeliveryDays();
+          const day = days[state.day];
+          const route = ROUTES[state.route];
+          const stop = RECIPIENTS[state.stop];
+          const counts = box.counts;
+          const summary = getAllergenSummary();
+          const total = box.subtotal + route.price;
+
+          bodyHtml = `
+            <p class="d-lead">Checkout preview</p>
+            <div class="rev-box">
+              <div class="rev-head">
+                <h3 class="rev-h">${box.size}-bar box</h3>
+                <button type="button" class="text-link" data-act="edit-box">Edit</button>
+              </div>
+              <div style="max-width:290px;margin:0 auto 12px">${renderCartonHtml(false)}</div>
+              <div class="rev-lines">
+                ${FLAVOURS.filter((f) => counts[f.id] > 0).map((f) => `
+                  <div class="rev-line">
+                    <span>${counts[f.id]} × ${f.name}</span>
+                    <span>${fmt(f.price * counts[f.id])}</span>
+                  </div>
+                `).join('')}
+                <div class="rev-line">
+                  <span>Delivery · ${route.name}</span>
+                  <span>${fmt(route.price)}</span>
+                </div>
+              </div>
+              <p class="d-note">Contains ${summary.has}. May contain ${summary.may}.</p>
+            </div>
+
+            <div class="rev-box">
+              <div class="rev-head">
+                <h3 class="rev-h">Delivery</h3>
+                <button type="button" class="text-link" data-act="edit-delivery">Edit</button>
+              </div>
+              <div class="rev-lines">
+                <div><strong>${stop.name}</strong></div>
+                <div>${stop.addr}</div>
+                <div>${day.weekday} ${day.dateLabel} · ${route.name} (${route.time})</div>
+              </div>
+            </div>
+
+            <div class="rev-box">
+              <div class="rev-head">
+                <h3 class="rev-h">Gift note</h3>
+                <button type="button" class="text-link" data-act="edit-note">Edit</button>
+              </div>
+              <div class="rev-lines">
+                <div><strong>${COVERS[state.noteCover].label}</strong></div>
+                <div>${state.noteText.trim() ? `“${escapeHtml(state.noteText.trim())}”` : 'No gift message added'}</div>
+              </div>
+            </div>
+          `;
+          footerHtml = `
+            <div class="d-ftr-row">
+              <div class="d-sub">
+                <span class="d-sub-label">Total</span>
+                <span class="d-sub-val">${fmt(total)}</span>
+              </div>
+              <button type="button" class="d-cta pressable" data-act="push-done">Finish preview ✓</button>
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        else if (top.id === 'done') {
+          title = 'Your preview';
+          const counts = box.counts;
+          const route = ROUTES[state.route];
+          const total = box.subtotal + route.price;
+          const sizeWord = SIZE_WORDS[box.size] || String(box.size);
+
+          bodyHtml = `
+            ${stampSvg()}
+            <h3 class="done-h">Box preview complete!</h3>
+            ${renderCartonHtml(false)}
+            <div class="packing-card">
+              <h4>Packing list for ${sizeWord}</h4>
+              <div class="rev-lines">
+                ${FLAVOURS.filter((f) => counts[f.id] > 0).map((f) => `
+                  <div class="rev-line">
+                    <span>${counts[f.id]} × ${f.name}</span>
+                    <span>${fmt(f.price * counts[f.id])}</span>
+                  </div>
+                `).join('')}
+                <div class="rev-line">
+                  <span>Delivery · ${route.name}</span>
+                  <span>${fmt(route.price)}</span>
+                </div>
+              </div>
+              <div class="packing-total">
+                <span>Preview total</span>
+                <span>${fmt(total)}</span>
+              </div>
+            </div>
+          `;
+          footerHtml = `
+            <div class="d-ftr-row">
+              <button type="button" class="d-cta-sec pressable" data-act="drawer-back">Edit preview</button>
+              <button type="button" class="d-cta pressable" data-act="drawer-close">Done</button>
+            </div>
+            ${footerPreview}
+          `;
+        }
+
+        drawerTitle.textContent = title;
+        drawerStep.textContent = stepLabel;
+        drawerStep.hidden = !stepLabel;
+        drawerPane.innerHTML = bodyHtml;
+        drawerFooter.innerHTML = footerHtml;
+        drawerPane.scrollTop = top.scroll || 0;
+
+        if (top.id === 'note') {
+          requestAnimationFrame(() => {
+            fitNoteMessage();
+            const ta = document.getElementById('noteInput');
+            if (ta) {
+              ta.addEventListener('input', handleNoteInput);
+            }
+          });
+          state.coverFading = false;
+        }
+
+        if (animDir !== 0 && !reducedMotion()) {
+          drawerPane.animate(
+            [
+              { opacity: 0.35, transform: `translateX(${animDir * 16}px)` },
+              { opacity: 1, transform: 'none' }
+            ],
+            { duration: 213, easing: EASE }
+          );
+        }
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function handleNoteInput(e) {
+        const val = e.target.value.slice(0, 120);
+        if (state.noteText !== val) {
+          state.noteUndoStack.push(state.noteText);
+          if (state.noteUndoStack.length > 32) state.noteUndoStack.shift();
+          state.noteText = val;
+        }
+        if (!state.noteOpen) {
+          state.noteOpen = true;
+          const book = drawerPane.querySelector('.note-book');
+          const toggle = drawerPane.querySelector('.note-toggle-btn');
+          if (book) book.classList.add('is-open');
+          if (toggle) toggle.textContent = 'Fold note';
+        }
+        const msgEl = document.getElementById('noteMsgText');
+        const cntEl = document.getElementById('noteCharCount');
+        if (msgEl) {
+          const trimmed = val.trim();
+          msgEl.textContent = trimmed || 'Six bars, six snack breaks. First one to the cupboard gets dibs!';
+          msgEl.classList.toggle('is-empty', !trimmed);
+          fitNoteMessage();
+        }
+        if (cntEl) cntEl.textContent = `${val.length} / 120`;
+        const clrBtn = drawerPane.querySelector('[data-act="note-clear"]');
+        const undoBtn = drawerPane.querySelector('[data-act="note-undo"]');
+        if (clrBtn) clrBtn.disabled = val.length === 0;
+        if (undoBtn) undoBtn.disabled = state.noteUndoStack.length === 0;
+      }
+
+      function openDrawer(sheetObj, opts = {}) {
+        hideToast();
+        state.deliveryFromNav = Boolean(opts.deliveryFromNav);
+        if (!drawerEl.open) {
+          state.lastFocus = document.activeElement;
+          state.drawerStack = [{ ...sheetObj, scroll: 0 }];
+          drawerEl.showModal();
+          renderSheet(0);
+        } else {
+          pushSheet(sheetObj);
+        }
+      }
+
+      function pushSheet(sheetObj) {
+        const cur = state.drawerStack[state.drawerStack.length - 1];
+        if (cur) cur.scroll = drawerPane.scrollTop;
+        state.drawerStack.push({ ...sheetObj, scroll: 0 });
+        renderSheet(1);
+      }
+
+      function popSheet() {
+        if (state.drawerStack.length > 1) {
+          state.drawerStack.pop();
+          renderSheet(-1);
+        } else {
+          closeDrawer();
+        }
+      }
+
+      function closeDrawer() {
+        if (!drawerEl.open) return;
+        drawerEl.close();
+        state.drawerStack = [];
+        state.newSlots.clear();
+        if (state.lastFocus && typeof state.lastFocus.focus === 'function') {
+          state.lastFocus.focus();
+        }
+      }
+
+      drawerEl.addEventListener('click', (e) => {
+        if (e.target === drawerEl) closeDrawer();
+      });
+
+      drawerEl.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        popSheet();
+      });
+
+      function performAddToBox(id, qty) {
+        const res = box.add(id, qty);
+        if (!res.ok) {
+          if (res.reason === 'soldout') {
+            openDrawer({ id: 'sold-out', flavourId: id });
+          } else {
+            openDrawer({ id: 'make-room', addId: id, qty });
+          }
+          return;
+        }
+
+        state.qty = 1;
+        renderHeaderCounts();
+        renderOrderTools();
+        bumpBubble(1.36);
+
+        if (box.filled === box.size) {
+          openDrawer({ id: 'box' });
+          return;
+        }
+
+        flyPackToBox(id);
+        showToast(`
+          <span class="foil f${id}" aria-hidden="true"></span>
+          <div class="toast-copy">
+            <div class="toast-title">Added ${qty} ${FLAVOURS[id].name}</div>
+            <div class="toast-sub">${box.filled} of ${box.size} packed</div>
+          </div>
+          <div class="toast-actions">
+            <button type="button" class="toast-undo" data-act="toast-undo">Undo</button>
+            <button type="button" class="toast-view pressable" data-act="open-box">View box</button>
+          </div>
+        `);
+      }
+
+      // Single delegated click listener for all [data-act] controls
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+
+        switch (act) {
+          case 'home':
+            switchFlavour(0, -1);
+            break;
+          case 'prev-flavour':
+            switchFlavour(state.flavour - 1, -1);
+            break;
+          case 'next-flavour':
+            switchFlavour(state.flavour + 1, 1);
+            break;
+          case 'pick-flavour':
+            switchFlavour(Number(btn.dataset.idx));
+            break;
+          case 'qty-dec':
+            if (state.qty > 1) {
+              state.qty--;
+              renderOrderTools();
+            }
+            break;
+          case 'qty-inc':
+            if (state.qty < 18 - box.filled) {
+              state.qty++;
+              renderOrderTools();
+            }
+            break;
+          case 'add-to-box':
+            performAddToBox(state.flavour, state.qty);
+            break;
+          case 'try-alt':
+            switchFlavour(Number(btn.dataset.id));
+            break;
+          case 'try-alt-close':
+            closeDrawer();
+            switchFlavour(Number(btn.dataset.id));
+            break;
+          case 'open-make-room':
+            openDrawer({ id: 'make-room', addId: Number(btn.dataset.id), qty: Number(btn.dataset.qty || 1) });
+            break;
+          case 'open-menu':
+            openDrawer({ id: 'menu' });
+            break;
+          case 'open-flavours':
+            openDrawer({ id: 'flavours' });
+            break;
+          case 'open-story':
+            openDrawer({ id: 'story' });
+            break;
+          case 'open-delivery-nav':
+            openDrawer({ id: 'delivery' }, { deliveryFromNav: true });
+            break;
+          case 'open-box':
+            openDrawer({ id: 'box' });
+            break;
+          case 'open-ing':
+            openDrawer({ id: 'ing', flavourId: state.flavour });
+            break;
+          case 'drawer-back':
+            popSheet();
+            break;
+          case 'drawer-close':
+            closeDrawer();
+            break;
+          case 'push-flavours':
+            pushSheet({ id: 'flavours' });
+            break;
+          case 'push-story':
+            pushSheet({ id: 'story' });
+            break;
+          case 'push-delivery-nav':
+            state.deliveryFromNav = true;
+            pushSheet({ id: 'delivery' });
+            break;
+          case 'push-box':
+            state.deliveryFromNav = false;
+            pushSheet({ id: 'box' });
+            break;
+          case 'push-box-ing':
+            pushSheet({ id: 'box-ing' });
+            break;
+          case 'push-delivery':
+            state.deliveryFromNav = false;
+            pushSheet({ id: 'delivery' });
+            break;
+          case 'push-note':
+            pushSheet({ id: 'note' });
+            break;
+          case 'push-review':
+            pushSheet({ id: 'review' });
+            break;
+          case 'push-done':
+            pushSheet({ id: 'done' });
+            break;
+          case 'select-flavour-close':
+            closeDrawer();
+            switchFlavour(Number(btn.dataset.id));
+            break;
+          case 'add-from-ing':
+            closeDrawer();
+            performAddToBox(Number(btn.dataset.id), 1);
+            break;
+          case 'box-undo':
+            if (box.undo()) {
+              renderHeaderCounts();
+              renderOrderTools();
+              renderSheet(0);
+            }
+            break;
+          case 'toast-undo':
+            if (box.undo()) {
+              renderHeaderCounts();
+              renderOrderTools();
+              bumpBubble(1.32);
+              hideToast();
+            }
+            break;
+          case 'box-size': {
+            const newSize = Number(btn.dataset.size);
+            if (newSize === box.size) break;
+            if (!box.resize(newSize, false)) {
+              pushSheet({ id: 'smaller', size: newSize });
+            } else {
+              renderHeaderCounts();
+              renderOrderTools();
+              renderSheet(0);
+            }
+            break;
+          }
+          case 'confirm-smaller': {
+            const newSize = Number(btn.dataset.size);
+            box.resize(newSize, true);
+            renderHeaderCounts();
+            renderOrderTools();
+            popSheet();
+            break;
+          }
+          case 'box-mix':
+            box.mix();
+            renderHeaderCounts();
+            renderOrderTools();
+            renderSheet(0);
+            break;
+          case 'box-empty':
+            box.empty();
+            renderHeaderCounts();
+            renderOrderTools();
+            renderSheet(0);
+            break;
+          case 'box-inc': {
+            const id = Number(btn.dataset.id);
+            const res = box.add(id, 1);
+            if (!res.ok && res.reason === 'full') {
+              pushSheet({ id: 'make-room', addId: id, qty: 1 });
+            } else {
+              renderHeaderCounts();
+              renderOrderTools();
+              renderSheet(0);
+            }
+            break;
+          }
+          case 'box-dec':
+            if (box.remove(Number(btn.dataset.id))) {
+              renderHeaderCounts();
+              renderOrderTools();
+              renderSheet(0);
+            }
+            break;
+          case 'slot-pick':
+            pushSheet({ id: 'pick', slot: Number(btn.dataset.slot) });
+            break;
+          case 'slot-swap':
+            pushSheet({ id: 'swap', slot: Number(btn.dataset.slot) });
+            break;
+          case 'pick-slot-bar':
+          case 'swap-slot-bar':
+            box.replace(Number(btn.dataset.slot), Number(btn.dataset.id));
+            renderHeaderCounts();
+            renderOrderTools();
+            popSheet();
+            break;
+          case 'remove-slot-bar':
+            box.removeSlot(Number(btn.dataset.slot));
+            renderHeaderCounts();
+            renderOrderTools();
+            popSheet();
+            break;
+          case 'replace-one-with': {
+            const oldId = Number(btn.dataset.old);
+            const newId = Number(btn.dataset.new);
+            const idx = state.slots.indexOf(oldId);
+            if (idx !== -1) {
+              box.replace(idx, newId);
+              renderHeaderCounts();
+              renderOrderTools();
+              popSheet();
+            }
+            break;
+          }
+          case 'grow-and-add': {
+            const id = Number(btn.dataset.id);
+            const qty = Number(btn.dataset.qty || 1);
+            box.add(id, qty);
+            renderHeaderCounts();
+            renderOrderTools();
+            popSheet();
+            break;
+          }
+          case 'set-day':
+            state.day = Number(btn.dataset.day);
+            syncDeliveryWindow(false);
+            renderSheet(0);
+            break;
+          case 'set-route':
+            state.route = Number(btn.dataset.route);
+            state.closedAlert = false;
+            renderSheet(0);
+            break;
+          case 'set-stop':
+            state.stop = Number(btn.dataset.stop);
+            renderSheet(0);
+            break;
+          case 'save-delivery-nav':
+            closeDrawer();
+            showToast(`
+              <div class="toast-copy">
+                <div class="toast-title">Delivery preview saved</div>
+                <div class="toast-sub">${ROUTES[state.route].name} · ${RECIPIENTS[state.stop].name}</div>
+              </div>
+              <button type="button" class="toast-view pressable" data-act="open-box">View box</button>
+            `);
+            break;
+          case 'set-cover':
+            state.noteCover = Number(btn.dataset.cover);
+            state.noteOpen = false;
+            state.coverFading = true;
+            renderSheet(0);
+            break;
+          case 'toggle-note-open':
+            state.noteOpen = !state.noteOpen;
+            renderSheet(0);
+            break;
+          case 'note-clear':
+            if (state.noteText.length) {
+              state.noteUndoStack.push(state.noteText);
+              state.noteText = '';
+              renderSheet(0);
+            }
+            break;
+          case 'note-undo':
+            if (state.noteUndoStack.length) {
+              state.noteText = state.noteUndoStack.pop();
+              renderSheet(0);
+            }
+            break;
+          case 'edit-box':
+            state.drawerStack = [{ id: 'box', scroll: 0 }];
+            renderSheet(-1);
+            break;
+          case 'edit-delivery':
+            state.deliveryFromNav = false;
+            state.drawerStack = [{ id: 'box', scroll: 0 }, { id: 'delivery', scroll: 0 }];
+            renderSheet(-1);
+            break;
+          case 'edit-note':
+            state.drawerStack = [{ id: 'box', scroll: 0 }, { id: 'delivery', scroll: 0 }, { id: 'note', scroll: 0 }];
+            renderSheet(-1);
+            break;
+        }
+      });
+
+      // Refresh delivery windows on focus and every 30s
+      function checkDeliveryCutoff() {
+        const beforeRoute = state.route;
+        syncDeliveryWindow(true);
+        if (drawerEl.open) {
+          const top = state.drawerStack[state.drawerStack.length - 1];
+          if (top && (top.id === 'delivery' || top.id === 'review') && beforeRoute !== state.route) {
+            renderSheet(0);
+          }
+        }
+      }
+      window.addEventListener('focus', checkDeliveryCutoff);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkDeliveryCutoff();
+      });
+      setInterval(checkDeliveryCutoff, 30000);
+
+      // Boot
+      renderHero({ skipAnnounce: true });
+      splitBurst(0);
+      setTimeout(() => {
+        const rest = [1, 2, 3, 4];
+        rest.forEach((idx, order) => {
+          setTimeout(() => splitBurst(idx), order * 340);
+        });
+      }, 1300);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Nibbo! Protein Snap Shop",
+  "description": "Nibbo! protein bar shop: build a 6, 12 or 18-bar box across five crunchy flavours with delivery options and a folding gift note.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
